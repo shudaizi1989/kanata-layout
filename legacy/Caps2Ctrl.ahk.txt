@@ -1,0 +1,265 @@
+SetCapsLockState, AlwaysOff
+
+CapsLock::Ctrl
+
+;CapsLock::
+;    KeyWait, CapsLock, T0.1
+;    if not (ErrorLevel)
+;    {
+;        Send, {Esc}
+;        return
+;    }
+;    else
+;    {
+;        SendInput, {Ctrl down}
+;        KeyWait, CapsLock
+;        SendInput, {Ctrl up}
+;        return
+;    }
+
+Tab::
+    KeyWait, Tab
+    if (A_TimeSinceThisHotkey < 300)
+        Send, {Tab}
+return
+
+
+^Space::
+if GetKeyState("CapsLock", "T") = 1
+    SetCapsLockState, AlwaysOff
+else
+    SetCapsLockState, AlwaysOn
+return
+
+;=====================================================================o
+;                    Tab Direction Navigator                         ;|
+;-----------------------------------o---------------------------------o
+;                      Tab + h |  Left                               ;|
+;                      Tab + j |  Down                               ;|
+;                      Tab + k |  Up                                 ;|
+;                      Tab + l |  Right                              ;|
+;                      Shift, Ctrl Compatible                        ;|
+;-----------------------------------o---------------------------------o
+Tab & h::                                                            ;|
+if (GetKeyState("Shift") != 0 and GetKeyState("Ctrl") != 0)          ;|
+{                                                                    ;|
+    Send, +^{Left}                                                   ;|
+    return                                                           ;|
+}                                                                    ;|
+else if (GetKeyState("Shift") != 0 and GetKeyState("Ctrl") = 0)      ;|
+{                                                                    ;|
+    Send, +{Left}                                                    ;|
+    return                                                           ;|
+}                                                                    ;|
+else if (GetKeyState("Shift") = 0 and GetKeyState("Ctrl") != 0)      ;|
+{                                                                    ;|
+    Send, ^{Left}                                                    ;|
+    return                                                           ;|
+}                                                                    ;|
+else                                                                 ;|
+{                                                                    ;|
+    Send, {Left}                                                     ;|
+    return                                                           ;|
+}                                                                    ;|
+;-----------------------------------o                                ;|
+Tab & j::                                                            ;|
+if (GetKeyState("Shift") != 0 and GetKeyState("Ctrl") != 0)          ;|
+{                                                                    ;|
+    Send, +^{Down}                                                   ;|
+    return                                                           ;|
+}                                                                    ;|
+else if (GetKeyState("Shift") != 0 and GetKeyState("Ctrl") = 0)      ;|
+{                                                                    ;|
+    Send, +{Down}                                                    ;|
+    return                                                           ;|
+}                                                                    ;|
+else if (GetKeyState("Shift") = 0 and GetKeyState("Ctrl") != 0)      ;|
+{                                                                    ;|
+    Send, ^{Down}                                                    ;|
+    return                                                           ;|
+}                                                                    ;|
+else                                                                 ;|
+{                                                                    ;|
+    Send, {Down}                                                     ;|
+    return                                                           ;|
+}                                                                    ;|
+;-----------------------------------o                                ;|
+Tab & k::                                                            ;|
+if (GetKeyState("Shift") != 0 and GetKeyState("Ctrl") != 0)          ;|
+{                                                                    ;|
+    Send, +^{Up}                                                     ;|
+    return                                                           ;|
+}                                                                    ;|
+else if (GetKeyState("Shift") != 0 and GetKeyState("Ctrl") = 0)      ;|
+{                                                                    ;|
+    Send, +{Up}                                                      ;|
+    return                                                           ;|
+}                                                                    ;|
+else if (GetKeyState("Shift") = 0 and GetKeyState("Ctrl") != 0)      ;|
+{                                                                    ;|
+    Send, ^{Up}                                                      ;|
+    return                                                           ;|
+}                                                                    ;|
+else                                                                 ;|
+{                                                                    ;|
+    Send, {Up}                                                       ;|
+    return                                                           ;|
+}                                                                    ;|
+;-----------------------------------o                                ;|
+Tab & l::                                                            ;|
+if (GetKeyState("Shift") != 0 and GetKeyState("Ctrl") != 0)          ;|
+{                                                                    ;|
+    Send, +^{Right}                                                  ;|
+    return                                                           ;|
+}                                                                    ;|
+else if (GetKeyState("Shift") != 0 and GetKeyState("Ctrl") = 0)      ;|
+{                                                                    ;|
+    Send, +{Right}                                                   ;|
+    return                                                           ;|
+}                                                                    ;|
+else if (GetKeyState("Shift") = 0 and GetKeyState("Ctrl") != 0)      ;|
+{                                                                    ;|
+    Send, ^{Right}                                                   ;|
+    return                                                           ;|
+}                                                                    ;|
+else                                                                 ;|
+{                                                                    ;|
+    Send, {Right}                                                    ;|
+    return                                                           ;|
+}                                                                    ;|
+;---------------------------------------------------------------------o
+
+
+;=====================================================================o
+;                     Tab Home/End Navigator                         ;|
+;-----------------------------------o---------------------------------o
+;                      Tab + i |  Home                               ;|
+;                      Tab + o |  End                                ;|
+;                      Ctrl, Alt Compatible                          ;|
+;-----------------------------------o---------------------------------o
+Tab & i::                                                            ;|
+if (GetKeyState("Shift") != 0 and GetKeyState("Ctrl") != 0)          ;|
+{                                                                    ;|
+    Send, +^{Home}                                                   ;|
+    return                                                           ;|
+}                                                                    ;|
+else if (GetKeyState("Shift") != 0 and GetKeyState("Ctrl") = 0)      ;|
+{                                                                    ;|
+    Send, +{Home}                                                    ;|
+    return                                                           ;|
+}                                                                    ;|
+else if (GetKeyState("Shift") = 0 and GetKeyState("Ctrl") != 0)      ;|
+{                                                                    ;|
+    Send, ^{Home}                                                    ;|
+    return                                                           ;|
+}                                                                    ;|
+else                                                                 ;|
+{                                                                    ;|
+    Send, {Home}                                                     ;|
+    return                                                           ;|
+}                                                                    ;|
+;-----------------------------------o                                ;|
+Tab & o::                                                            ;|
+if (GetKeyState("Shift") != 0 and GetKeyState("Ctrl") != 0)          ;|
+{                                                                    ;|
+    Send, +^{End}                                                    ;|
+    return                                                           ;|
+}                                                                    ;|
+else if (GetKeyState("Shift") != 0 and GetKeyState("Ctrl") = 0)      ;|
+{                                                                    ;|
+    Send, +{End}                                                     ;|
+    return                                                           ;|
+}                                                                    ;|
+else if (GetKeyState("Shift") = 0 and GetKeyState("Ctrl") != 0)      ;|
+{                                                                    ;|
+    Send, ^{End}                                                     ;|
+    return                                                           ;|
+}                                                                    ;|
+else                                                                 ;|
+{                                                                    ;|
+    Send, {End}                                                      ;|
+    return                                                           ;|
+}                                                                    ;|
+;---------------------------------------------------------------------o
+
+
+;=====================================================================o
+;                      Tab Page Navigator                            ;|
+;-----------------------------------o---------------------------------o
+;                      Tab + u |  PageUp                             ;|
+;                      Tab + p |  PageDown                           ;|
+;                      Ctrl, Alt Compatible                          ;|
+;-----------------------------------o---------------------------------o
+Tab & u::                                                            ;|
+if (GetKeyState("Shift") != 0 and GetKeyState("Ctrl") != 0)          ;|
+{                                                                    ;|
+    Send, +^{PgUp}                                                   ;|
+    return                                                           ;|
+}                                                                    ;|
+else if (GetKeyState("Shift") != 0 and GetKeyState("Ctrl") = 0)      ;|
+{                                                                    ;|
+    Send, +{PgUp}                                                    ;|
+    return                                                           ;|
+}                                                                    ;|
+else if (GetKeyState("Shift") = 0 and GetKeyState("Ctrl") != 0)      ;|
+{                                                                    ;|
+    Send, ^{PgUp}                                                    ;|
+    return                                                           ;|
+}                                                                    ;|
+else                                                                 ;|
+{                                                                    ;|
+    Send, {PgUp}                                                     ;|
+    return                                                           ;|
+}                                                                    ;|
+;-----------------------------------o                                ;|
+Tab & p::                                                            ;|
+if (GetKeyState("Shift") != 0 and GetKeyState("Ctrl") != 0)          ;|
+{                                                                    ;|
+    Send, +^{PgDn}                                                   ;|
+    return                                                           ;|
+}                                                                    ;|
+else if (GetKeyState("Shift") != 0 and GetKeyState("Ctrl") = 0)      ;|
+{                                                                    ;|
+    Send, +{PgDn}                                                    ;|
+    return                                                           ;|
+}                                                                    ;|
+else if (GetKeyState("Shift") = 0 and GetKeyState("Ctrl") != 0)      ;|
+{                                                                    ;|
+    Send, ^{PgDn}                                                    ;|
+    return                                                           ;|
+}                                                                    ;|
+else                                                                 ;|
+{                                                                    ;|
+    Send, {PgDn}                                                     ;|
+    return                                                           ;|
+}                                                                    ;|
+;---------------------------------------------------------------------o
+
+
+Tab & 1:: Send,{F1}
+Tab & 2:: Send,{F2}
+Tab & 3:: Send,{F3}
+Tab & 4:: Send,{F4}
+Tab & 5:: Send,{F5}
+Tab & 6:: Send,{F6}
+Tab & 7:: Send,{F7}
+Tab & 8:: Send,{F8}
+Tab & 9:: Send,{F9}
+Tab & 0:: Send,{F10}
+Tab & -:: Send,{F11}
+Tab & =:: Send,{F12}
+
+
+RAlt::
+    Send, {Ctrl down}{Shift down}
+	KeyWait, RAlt
+	Send, {Ctrl up}{Shift up}
+return
+
+LAlt & Tab::AltTab
+
+LWin & Tab::#Tab
+
+LShift & Backspace::Send, {Delete}
+
+Tab & Space::Send, {End}{Enter}

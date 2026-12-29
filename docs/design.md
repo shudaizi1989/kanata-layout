@@ -1,0 +1,23 @@
+# 布局取舍
+
+目标是在常用 Windows 应用中，减少打字、移动光标、选择和复制之间来回挪手的次数。评估一项改动时，记录完整编辑动作的耗时、误触和手指跨度。先让常用操作可靠，再考虑增加键位。
+
+## 为什么选 Tab
+
+[AutoHJKL](https://github.com/KiritaniAyaka/AutoHJKL) 也把右手八个导航动作放在 HJKL 和 UIOP。本布局保留这组指法，另用 Tab 进入导航层，给 CapsLock 留出独立的 Ctrl 功能。
+
+[TouchCursor](https://martin-stone.github.io/touchcursor/help.html) 把导航交给空格，能减轻左小指负担。但快速输入时，空格和 H 的按压很容易重叠。[微软拼音](https://support.microsoft.com/zh-cn/windows/hardware/input-devices/microsoft-simplified-chinese-ime)还用空格确认候选词。因此默认保持空格的输入行为。
+
+## 为什么保留两个版本
+
+[Extend](https://dreymar.colemak.org/layers-extend.html) 把修饰键和剪贴板操作放进导航层。[Capslock+](https://capslox.com/capslock-plus/) 单设按词选择键。增强版借用这两点，右手沿用基础导航，左手 D 和 F 仅修饰导航动作。S 只在本次按住 Tab 的过程中记录选择状态。
+
+例如，向右扩选两次后复制。基础版按住 Tab 和右 Alt，点两次 L，松开后用 CapsLock + C，共按下六次实体键。增强版按住 Tab，依次点句号、句号和 C，共四次。按键减少能否带来更好的手感，需要实际比较。
+
+## 工具边界
+
+Kanata 的[配置手册](https://github.com/jtroo/kanata/blob/v1.13.0/docs/config.adoc)覆盖临时层、按键顺序、虚拟键、鼠标和宏。采用已有引擎可以直接测试按下、重复与松开。当前没有必须自行编写键盘引擎的需求。
+
+- [锁定状态](https://github.com/jtroo/kanata/discussions/1624)可能与内部状态不同。配置只切换 CapsLock，不强制它在启动时关闭。
+- [WinIOv2](https://github.com/jtroo/kanata/releases/tag/v1.13.0) 使用 Windows 键盘钩子与 SendInput。跨权限窗口、其他改键程序和使用 AltGr 的布局需要分别验证。
+- 选词宏使用应用自身的边界规则。需要读取选区、判断输入法或按前台程序切换行为时，再评估应用命令或额外自动化工具。

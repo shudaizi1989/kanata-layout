@@ -1,0 +1,153 @@
+# profile | group | input | expected keydowns
+# +key = down, -key = up, ~key = repeat, 410ms = wait, key = tap, none = no output
+both | navigation | +tab h -tab | Left
+both | navigation | +tab +lsft h -lsft -tab | LShift+Left
+both | navigation | +tab +lctl h -lctl -tab | LCtrl+Left
+both | navigation | +tab +lctl +lsft h -lsft -lctl -tab | LCtrl+LShift+Left
+both | navigation | +tab +ralt h -ralt -tab | LCtrl+LShift+Left
+both | release | +tab +h -tab -h a | Left A
+both | repeat | +tab +ralt +h 410ms ~h -h -ralt -tab | LCtrl+LShift+Left LCtrl+LShift+Left
+both | navigation | +tab j -tab | Down
+both | navigation | +tab +lsft j -lsft -tab | LShift+Down
+both | navigation | +tab +lctl j -lctl -tab | LCtrl+Down
+both | navigation | +tab +lctl +lsft j -lsft -lctl -tab | LCtrl+LShift+Down
+both | navigation | +tab +ralt j -ralt -tab | LCtrl+LShift+Down
+both | release | +tab +j -tab -j a | Down A
+both | repeat | +tab +ralt +j 410ms ~j -j -ralt -tab | LCtrl+LShift+Down LCtrl+LShift+Down
+both | navigation | +tab k -tab | Up
+both | navigation | +tab +lsft k -lsft -tab | LShift+Up
+both | navigation | +tab +lctl k -lctl -tab | LCtrl+Up
+both | navigation | +tab +lctl +lsft k -lsft -lctl -tab | LCtrl+LShift+Up
+both | navigation | +tab +ralt k -ralt -tab | LCtrl+LShift+Up
+both | release | +tab +k -tab -k a | Up A
+both | repeat | +tab +ralt +k 410ms ~k -k -ralt -tab | LCtrl+LShift+Up LCtrl+LShift+Up
+both | navigation | +tab l -tab | Right
+both | navigation | +tab +lsft l -lsft -tab | LShift+Right
+both | navigation | +tab +lctl l -lctl -tab | LCtrl+Right
+both | navigation | +tab +lctl +lsft l -lsft -lctl -tab | LCtrl+LShift+Right
+both | navigation | +tab +ralt l -ralt -tab | LCtrl+LShift+Right
+both | release | +tab +l -tab -l a | Right A
+both | repeat | +tab +ralt +l 410ms ~l -l -ralt -tab | LCtrl+LShift+Right LCtrl+LShift+Right
+both | navigation | +tab i -tab | Home
+both | navigation | +tab +lsft i -lsft -tab | LShift+Home
+both | navigation | +tab +lctl i -lctl -tab | LCtrl+Home
+both | navigation | +tab +lctl +lsft i -lsft -lctl -tab | LCtrl+LShift+Home
+both | navigation | +tab +ralt i -ralt -tab | LCtrl+LShift+Home
+both | release | +tab +i -tab -i a | Home A
+both | repeat | +tab +ralt +i 410ms ~i -i -ralt -tab | LCtrl+LShift+Home LCtrl+LShift+Home
+both | navigation | +tab o -tab | End
+both | navigation | +tab +lsft o -lsft -tab | LShift+End
+both | navigation | +tab +lctl o -lctl -tab | LCtrl+End
+both | navigation | +tab +lctl +lsft o -lsft -lctl -tab | LCtrl+LShift+End
+both | navigation | +tab +ralt o -ralt -tab | LCtrl+LShift+End
+both | release | +tab +o -tab -o a | End A
+both | repeat | +tab +ralt +o 410ms ~o -o -ralt -tab | LCtrl+LShift+End LCtrl+LShift+End
+both | navigation | +tab u -tab | PgUp
+both | navigation | +tab +lsft u -lsft -tab | LShift+PgUp
+both | navigation | +tab +lctl u -lctl -tab | LCtrl+PgUp
+both | navigation | +tab +lctl +lsft u -lsft -lctl -tab | LCtrl+LShift+PgUp
+both | navigation | +tab +ralt u -ralt -tab | LCtrl+LShift+PgUp
+both | release | +tab +u -tab -u a | PgUp A
+both | repeat | +tab +ralt +u 410ms ~u -u -ralt -tab | LCtrl+LShift+PgUp LCtrl+LShift+PgUp
+both | navigation | +tab p -tab | PgDown
+both | navigation | +tab +lsft p -lsft -tab | LShift+PgDown
+both | navigation | +tab +lctl p -lctl -tab | LCtrl+PgDown
+both | navigation | +tab +lctl +lsft p -lsft -lctl -tab | LCtrl+LShift+PgDown
+both | navigation | +tab +ralt p -ralt -tab | LCtrl+LShift+PgDown
+both | release | +tab +p -tab -p a | PgDown A
+both | repeat | +tab +ralt +p 410ms ~p -p -ralt -tab | LCtrl+LShift+PgDown LCtrl+LShift+PgDown
+both | functions | +tab 1 -tab | F1
+both | functions | +tab 2 -tab | F2
+both | functions | +tab 3 -tab | F3
+both | functions | +tab 4 -tab | F4
+both | functions | +tab 5 -tab | F5
+both | functions | +tab 6 -tab | F6
+both | functions | +tab 7 -tab | F7
+both | functions | +tab 8 -tab | F8
+both | functions | +tab 9 -tab | F9
+both | functions | +tab 0 -tab | F10
+both | functions | +tab - -tab | F11
+both | functions | +tab = -tab | F12
+basic | functions | +tab +lctl 5 -lctl -tab | F5
+plus | functions | +tab +lctl 5 -lctl -tab | LCtrl+F5
+both | tab | tab | Tab
+both | tab | +tab 500ms -tab | none
+both | tab | +tab 500ms l -tab | Right
+both | tab | tab +tab h -tab | Tab Left
+both | tab | +tab +a -tab -a | Tab A
+both | tab | +lctl tab -lctl | LCtrl+Tab
+both | tab | +lsft tab -lsft | LShift+Tab
+both | tab | +lctl +lsft tab -lsft -lctl | LCtrl+LShift+Tab
+both | tab | +lsft +tab -lsft -tab | LShift+Tab
+both | tab | +lctl +tab 500ms ~tab -tab -lctl | LCtrl+Tab LCtrl+Tab
+both | tab | +lalt tab tab -lalt | LAlt+Tab LAlt+Tab
+both | tab | +lmet tab -lmet | LGui+Tab
+both | tab | +lalt +lsft tab -lsft -lalt | LShift+LAlt+Tab
+both | tab | +tab spc -tab | End Enter
+both | tab | +tab +ralt spc -ralt -tab | End Enter
+both | tab | +lsft +tab l -tab -lsft | LShift+Right
+both | tab | +lctl +tab h -tab -lctl | LCtrl+Left
+both | tab | +ralt +tab 400ms j -tab -ralt | LCtrl+LShift+Down
+both | base | +caps c -caps | LCtrl+C
+both | base | +caps spc c -caps | CapsLock LCtrl+C
+both | base | +lctl spc -lctl | CapsLock
+both | base | +rctl spc -rctl | CapsLock
+both | base | +lctl +spc 500ms ~spc -spc -lctl | CapsLock
+both | base | +lsft spc -lsft | LShift+Space
+both | base | +lmet spc -lmet | LGui+Space
+both | base | +lctl +lsft spc -lsft -lctl | LCtrl+LShift+Space
+both | base | +ralt a -ralt b | LCtrl+LShift+A B
+both | base | +lsft bspc -lsft | Delete
+both | base | +rsft bspc -rsft | RShift+BSpace
+both | base | +lsft +bspc -lsft -bspc a | Delete A
+both | base | +tab +ralt +l -tab -l -ralt a | LCtrl+LShift+Right A
+both | base | a spc bspc | A Space BSpace
+plus | enhanced | +tab +d +h 410ms ~h -h -d -tab a | LShift+Left LShift+Left A
+plus | enhanced | +tab +f +h 410ms ~h -h -f -tab a | LCtrl+Left LCtrl+Left A
+plus | enhanced | +tab +d +f +h 410ms ~h -h -f -d -tab a | LCtrl+LShift+Left LCtrl+LShift+Left A
+plus | enhanced | +tab s +h 410ms ~h -h -tab a | LShift+Left LShift+Left A
+plus | enhanced | +tab +d +j 410ms ~j -j -d -tab a | LShift+Down LShift+Down A
+plus | enhanced | +tab +f +j 410ms ~j -j -f -tab a | LCtrl+Down LCtrl+Down A
+plus | enhanced | +tab +d +f +j 410ms ~j -j -f -d -tab a | LCtrl+LShift+Down LCtrl+LShift+Down A
+plus | enhanced | +tab s +j 410ms ~j -j -tab a | LShift+Down LShift+Down A
+plus | enhanced | +tab +d +k 410ms ~k -k -d -tab a | LShift+Up LShift+Up A
+plus | enhanced | +tab +f +k 410ms ~k -k -f -tab a | LCtrl+Up LCtrl+Up A
+plus | enhanced | +tab +d +f +k 410ms ~k -k -f -d -tab a | LCtrl+LShift+Up LCtrl+LShift+Up A
+plus | enhanced | +tab s +k 410ms ~k -k -tab a | LShift+Up LShift+Up A
+plus | enhanced | +tab +d +l 410ms ~l -l -d -tab a | LShift+Right LShift+Right A
+plus | enhanced | +tab +f +l 410ms ~l -l -f -tab a | LCtrl+Right LCtrl+Right A
+plus | enhanced | +tab +d +f +l 410ms ~l -l -f -d -tab a | LCtrl+LShift+Right LCtrl+LShift+Right A
+plus | enhanced | +tab s +l 410ms ~l -l -tab a | LShift+Right LShift+Right A
+plus | enhanced | +tab +d +i 410ms ~i -i -d -tab a | LShift+Home LShift+Home A
+plus | enhanced | +tab +f +i 410ms ~i -i -f -tab a | LCtrl+Home LCtrl+Home A
+plus | enhanced | +tab +d +f +i 410ms ~i -i -f -d -tab a | LCtrl+LShift+Home LCtrl+LShift+Home A
+plus | enhanced | +tab s +i 410ms ~i -i -tab a | LShift+Home LShift+Home A
+plus | enhanced | +tab +d +o 410ms ~o -o -d -tab a | LShift+End LShift+End A
+plus | enhanced | +tab +f +o 410ms ~o -o -f -tab a | LCtrl+End LCtrl+End A
+plus | enhanced | +tab +d +f +o 410ms ~o -o -f -d -tab a | LCtrl+LShift+End LCtrl+LShift+End A
+plus | enhanced | +tab s +o 410ms ~o -o -tab a | LShift+End LShift+End A
+plus | enhanced | +tab +d +u 410ms ~u -u -d -tab a | LShift+PgUp LShift+PgUp A
+plus | enhanced | +tab +f +u 410ms ~u -u -f -tab a | LCtrl+PgUp LCtrl+PgUp A
+plus | enhanced | +tab +d +f +u 410ms ~u -u -f -d -tab a | LCtrl+LShift+PgUp LCtrl+LShift+PgUp A
+plus | enhanced | +tab s +u 410ms ~u -u -tab a | LShift+PgUp LShift+PgUp A
+plus | enhanced | +tab +d +p 410ms ~p -p -d -tab a | LShift+PgDown LShift+PgDown A
+plus | enhanced | +tab +f +p 410ms ~p -p -f -tab a | LCtrl+PgDown LCtrl+PgDown A
+plus | enhanced | +tab +d +f +p 410ms ~p -p -f -d -tab a | LCtrl+LShift+PgDown LCtrl+LShift+PgDown A
+plus | enhanced | +tab s +p 410ms ~p -p -tab a | LShift+PgDown LShift+PgDown A
+plus | extras | +tab s h m o c -tab +tab h -tab a | LShift+Left LCtrl+LShift+Right LShift+End LCtrl+C Left A
+plus | extras | +tab s s l -tab | Right
+plus | extras | +tab s +h -tab a -h | LShift+Left A
+plus | extras | +tab +s -tab -s +tab h -tab | Left
+plus | extras | +tab +d +l -tab -d -l a | LShift+Right A
+plus | extras | +tab n m , . -tab | LCtrl+Left LCtrl+Right LCtrl+LShift+Left LCtrl+LShift+Right
+plus | extras | +tab . . c -tab | LCtrl+LShift+Right LCtrl+LShift+Right LCtrl+C
+plus | extras | +tab +d +m ~m -m -d -tab | LCtrl+LShift+Right LCtrl+LShift+Right
+plus | extras | +tab z x c v -tab | LCtrl+Z LCtrl+X LCtrl+C LCtrl+V
+plus | extras | +tab ; ' -tab | BSpace Delete
+plus | extras | +tab +x -tab -x | Tab X
+plus | extras | +tab x -tab | LCtrl+X
+plus | extras | +tab +v -tab -v | Tab V
+plus | extras | +tab v -tab | LCtrl+V
+plus | extras | +tab c -tab | LCtrl+C
+plus | extras | +tab +; -tab -; | Tab SColon
+plus | extras | +tab ' -tab | Delete

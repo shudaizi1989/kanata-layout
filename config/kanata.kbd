@@ -1,0 +1,41 @@
+;; Kanata 1.13.0 · Windows QWERTY · 基础试验版
+;; 单独使用一份配置。请先退出原 AHK 改键脚本。紧急退出用实体左 Ctrl + 空格 + Esc。
+;; 此配置不会在启动时设置 CapsLock 状态。Ctrl + 空格只发送一次 CapsLock 切换。
+(defcfg process-unmapped-keys yes)
+(defsrc)
+
+(defalias
+  navhold (layer-while-held nav)
+  ;; 实体右 Alt 已映射为 Ctrl + Shift，允许先按住它，再按 Tab 等待导航。
+  ;; 左 Alt/Win 先按时直接转发。普通 Ctrl/Shift 先按时保留长按组合切换行为。
+  ;; 单独短按输出 Tab，长按 300 ms 或按指定导航键进入导航层。
+  ;; 未绑定的字母快速跟在 Tab 后面时保留 Tab 本身。
+  navtab (switch
+    (lalt ralt lmet rmet) tab break
+    ((input real ralt)) (tap-hold-press 0 300 tab @navhold) break
+    (lctl rctl lsft rsft) (tap-hold-press-timeout 0 300 tab @navhold tab) break
+    () (tap-hold-keys 0 300 tab @navhold
+         (tap-on-press a b c d e f g m n q r s t v w x y z , . ; ')
+         (hold-on-press h j k l u i o p spc 1 2 3 4 5 6 7 8 9 0 - =
+                        caps lctl rctl lsft rsft ralt)) break)
+  ;; 仅 Ctrl + 空格切换大小写，保留其他带修饰键的空格组合。
+  spacekey (fork (fork spc (macro (unmod caps)) (lctl rctl)) spc (lsft rsft lalt ralt lmet rmet))
+  ;; 仅识别真正按下的左 Shift，避免把右 Alt 发出的 Shift 当成左 Shift。
+  backkey (switch ((input real lsft)) (unmod del) break () bspc break)
+  newline (macro (unmod end) 12 (unmod ret))
+)
+
+(deflayermap (base)
+  caps lctl    tab @navtab    ralt (multi lctl lsft)
+  bspc @backkey    spc @spacekey
+)
+
+(deflayermap (nav)
+  h left   j down    k up    l rght
+  u pgup   i home    o end   p pgdn
+  spc @newline
+  ;; 数字行直接发送普通 F 键，避免附加已按下的修饰键。
+  1 (unmod f1)    2 (unmod f2)    3 (unmod f3)    4 (unmod f4)
+  5 (unmod f5)    6 (unmod f6)    7 (unmod f7)    8 (unmod f8)
+  9 (unmod f9)    0 (unmod f10)   - (unmod f11)   = (unmod f12)
+)

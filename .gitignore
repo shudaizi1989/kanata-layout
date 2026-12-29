@@ -1,0 +1,19 @@
+# Local runtime, simulator cache and test output
+/.local/
+/backups/
+/kanata.kbd
+*.exe
+*.dll
+*.wasm
+*.zip
+*.log
+*.bak
+*.tmp
+.env
+.env.*
+
+# Editor state
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
