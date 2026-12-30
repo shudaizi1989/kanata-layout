@@ -31,7 +31,7 @@ $checker = (Get-Item -LiteralPath $Validator -ErrorAction Stop).FullName
 function Test-KanataLayoutFile {
     param([Parameter(Mandatory)][string] $Path)
     # A pipeline makes PowerShell wait for both console and GUI builds.
-    & $checker --check --cfg $Path | Out-Host
+    & $checker --check --no-wait --cfg $Path | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "Configuration check failed for $Path" }
 }
 
@@ -51,20 +51,25 @@ foreach ($entry in @($live, $previous)) {
 if ($Action -eq 'Rollback' -and -not [IO.File]::Exists($live)) {
     throw 'No active file to swap. Restore the backup manually.'
 }
-if ([IO.File]::Exists($live) -and
-    ((Get-FileHash -LiteralPath $source).Hash -eq (Get-FileHash -LiteralPath $live).Hash)) {
-    Test-KanataLayoutFile -Path $source
-    Write-Output 'Already up to date. No files changed.'
-    return
-}
 if (-not $PSCmdlet.ShouldProcess($live, "$Action from $source")) { return }
 
-# Check the exact bytes that will be activated. The old file is retained for one-step rollback.
+# Kanata accepts a single level of includes. Validate the entry file in its final directory.
 $staged = Join-Path $runtime ('kanata-' + [guid]::NewGuid().ToString('N') + '.tmp.kbd')
-[IO.File]::Copy($source, $staged, $false)
 try {
+    if ($Action -eq 'Deploy') {
+        $pathForKanata = [IO.Path]::GetFullPath($source).Replace('\', '/')
+        $entry = '(include "' + $pathForKanata + '")' + [Environment]::NewLine
+        [IO.File]::WriteAllText($staged, $entry, [Text.UTF8Encoding]::new($false))
+    } else {
+        # A previous entry can be a reference or a standalone pre-migration config.
+        [IO.File]::Copy($source, $staged, $false)
+    }
     Test-KanataLayoutFile -Path $staged
     if ([IO.File]::Exists($live)) {
+        if ((Get-FileHash -LiteralPath $staged).Hash -eq (Get-FileHash -LiteralPath $live).Hash) {
+            Write-Output 'Entry already up to date. Reload Kanata to apply any layout edits.'
+            return
+        }
         [IO.File]::Replace($staged, $live, $previous)
     } else {
         [IO.File]::Move($staged, $live)
