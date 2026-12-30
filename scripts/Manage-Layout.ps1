@@ -35,8 +35,26 @@ function Test-KanataLayoutFile {
     if ($LASTEXITCODE -ne 0) { throw "Configuration check failed for $Path" }
 }
 
-if ($Action -eq 'Check') {
+function Get-KanataRuntimeEntry {
+    param([Parameter(Mandatory)][string] $Path)
+    # Mirror the two project includes, never include the entry itself.
+    $lines = foreach ($line in [IO.File]::ReadAllLines($Path)) {
+        if ($line.Trim() -cnotmatch '^\(include "\.\./layout/([a-zA-Z0-9_-]+\.kbd)"\)$') {
+            throw "Unexpected layout entry in $Path - $line"
+        }
+        $modulePath = Join-Path (Join-Path $root 'layout') $Matches[1]
+        if (-not [IO.File]::Exists($modulePath)) { throw "Missing layout module: $modulePath" }
+        '(include "' + $modulePath.Replace('\', '/') + '")'
+    }
+    if (@($lines).Count -ne 2) { throw "Expected two layout modules in $Path" }
+    return ($lines -join [Environment]::NewLine) + [Environment]::NewLine
+}
+
+if ($Action -ne 'Rollback') {
+    $content = Get-KanataRuntimeEntry -Path $source
     Test-KanataLayoutFile -Path $source
+}
+if ($Action -eq 'Check') {
     Write-Output "Valid: $source"
     return
 }
@@ -48,18 +66,26 @@ foreach ($entry in @($live, $previous)) {
         }
     }
 }
-if ($Action -eq 'Rollback' -and -not [IO.File]::Exists($live)) {
-    throw 'No active file to swap. Restore the backup manually.'
+if ($Action -eq 'Rollback') {
+    if (-not [IO.File]::Exists($live)) { throw 'No active file to swap. Restore the backup manually.' }
+    # Old releases pointed at a project entry, which now contains includes.
+    # Expand that exact legacy reference, leaving standalone backups intact.
+    $content = $null
+    $saved = [IO.File]::ReadAllText($previous).Trim()
+    foreach ($profilePath in @($basic, $plus)) {
+        if ($saved -eq ('(include "' + $profilePath.Replace('\', '/') + '")')) {
+            $content = Get-KanataRuntimeEntry -Path $profilePath
+            break
+        }
+    }
 }
 if (-not $PSCmdlet.ShouldProcess($live, "$Action from $source")) { return }
 
 # Kanata accepts a single level of includes. Validate the entry file in its final directory.
 $staged = Join-Path $runtime ('kanata-' + [guid]::NewGuid().ToString('N') + '.tmp.kbd')
 try {
-    if ($Action -eq 'Deploy') {
-        $pathForKanata = [IO.Path]::GetFullPath($source).Replace('\', '/')
-        $entry = '(include "' + $pathForKanata + '")' + [Environment]::NewLine
-        [IO.File]::WriteAllText($staged, $entry, [Text.UTF8Encoding]::new($false))
+    if ($null -ne $content) {
+        [IO.File]::WriteAllText($staged, $content, [Text.UTF8Encoding]::new($false))
     } else {
         # A previous entry can be a reference or a standalone pre-migration config.
         [IO.File]::Copy($source, $staged, $false)

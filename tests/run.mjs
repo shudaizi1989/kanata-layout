@@ -1,27 +1,11 @@
 // Offline replay. Only the two pinned simulator files are loaded as code.
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { strict as assert } from 'node:assert';
+import { loadSimulator, profiles, readLayout } from '../scripts/read-layout.mjs';
 
-const file = path => new URL('../' + path, import.meta.url);
-const read = path => readFileSync(file(path), 'utf8');
-const pins = JSON.parse(read('tests/simulator.json'));
-function component(name) {
-  const data = readFileSync(file('.local/simulator/' + name));
-  assert.equal(createHash('sha256').update(data).digest('hex'), pins[name],
-    'Simulator checksum mismatch for ' + name);
-  return data;
-}
-
-const js = component('kanata_wasm.mjs');
-const wasm = component('kanata_wasm_bg.wasm');
-const engine = await import('data:text/javascript;base64,' + js.toString('base64'));
-engine.initSync({module: wasm});
-engine.init();
-
+const engine = await loadSimulator();
 const modifiers = ['LCtrl','RCtrl','LShift','RShift','LAlt','RAlt','LGui','RGui'];
-const profiles = {basic: 'config/kanata.kbd', plus: 'experimental/plus.kbd'};
-const cases = read('tests/cases.txt').split(/\r?\n/).flatMap((line, index) => {
+const cases = readFileSync(new URL('cases.txt', import.meta.url), 'utf8').split(/\r?\n/).flatMap((line, index) => {
   if (!line.trim() || line.trimStart().startsWith('#')) return [];
   const fields = line.split('|').map(s => s.trim());
   assert(fields.length === 4 && fields.every(Boolean), 'Invalid case at line ' + (index + 1));
@@ -67,8 +51,8 @@ function keydowns(trace) {
   return presses.join(' ') || 'none';
 }
 
-for (const [name, path] of Object.entries(profiles)) {
-  const config = read(path);
+for (const name of Object.keys(profiles)) {
+  const config = readLayout(name);
   const status = engine.check_config(config);
   assert.match(status, /Config is good!/, status);
   const tests = cases.filter(c => c.profile === 'both' || c.profile === name);

@@ -2,18 +2,11 @@
 import {readFileSync,writeFileSync, mkdirSync} from "node:fs"
 import {createHash} from "node:crypto"
 import {strict as assert} from "node:assert"
-const read = path => readFileSync(new URL("../../" + path, import.meta.url))
-const pins = JSON.parse(read("tests/simulator.json"))
+import {loadSimulator, readLayout} from "../../scripts/read-layout.mjs"
+
 const hash = data => createHash("sha256").update(data).digest("hex")
-function component(name){
-  const bytes = read(".local/simulator/" + name)
-  assert.equal(hash(bytes),pins[name],name+" checksum mismatch")
-  return bytes
-}
-const engine = await import("data:text/javascript;base64,"+component("kanata_wasm.mjs").toString("base64"))
-engine.initSync({module:component("kanata_wasm_bg.wasm")})
-engine.init()
-const config = read("config/kanata.kbd").toString("utf8")
+const engine = await loadSimulator()
+const config = readLayout("basic")
 const status = engine.check_config(config)
 assert.match(status,/Config is good!/,status)
 function play(input) {

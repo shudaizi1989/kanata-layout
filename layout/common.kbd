@@ -1,0 +1,35 @@
+;; Kanata 1.13.0 · Windows QWERTY · 公共规则
+;; 从 config/kanata.kbd 或 experimental/plus.kbd 加载。紧急退出用实体左 Ctrl + 空格 + Esc。
+;; 请先退出处理相同按键的改键脚本。启动时不改变 CapsLock 状态。
+(defcfg process-unmapped-keys yes)
+(defsrc)
+
+(defalias
+  ;; 左 Alt 单独修饰空格时，点按一次并主动释放，避免呼出 uTools 时空格状态不同步。
+  ;; 仅 Ctrl + 空格切换大小写，其他组合保持原有按压时长。
+  spacekey (switch
+    ((and lalt (not lctl rctl lsft rsft ralt lmet rmet))) (macro spc) break
+    () (fork (fork spc (macro (unmod caps)) (lctl rctl)) spc (lsft rsft lalt ralt lmet rmet)) break)
+  ;; 仅识别真正按下的左 Shift，避免把右 Alt 发出的 Shift 当成左 Shift。
+  backkey (switch ((input real lsft)) (unmod del) break () bspc break)
+  newline (macro (unmod end) 12 (unmod ret))
+)
+
+;; 只由各版本传入按住 Tab 的动作和两组判定键。
+(deftemplate setup-base (on-hold tap-keys hold-keys)
+  (defalias
+    navhold $on-hold
+    ;; 实体右 Alt 已映射为 Ctrl + Shift，允许先按住它，再按 Tab 等待导航。
+    ;; 左 Alt/Win 先按时直接转发。普通 Ctrl/Shift 先按时保留长按组合切换行为。
+    ;; 单独短按输出 Tab，长按 300 ms 或按指定导航键进入导航层。
+    navtab (switch
+      (lalt ralt lmet rmet) tab break
+      ((input real ralt)) (tap-hold-press 0 300 tab @navhold) break
+      (lctl rctl lsft rsft) (tap-hold-press-timeout 0 300 tab @navhold tab) break
+      () (tap-hold-keys 0 300 tab @navhold
+           $tap-keys
+           $hold-keys) break))
+  (deflayermap (base)
+    caps lctl    tab @navtab    ralt (multi lctl lsft)
+    bspc @backkey    spc @spacekey
+  ))

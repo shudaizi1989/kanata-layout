@@ -11,6 +11,12 @@ node tests/run.mjs
 
 脚本和测试都会核对 [SHA-256 摘要](simulator.json)。若上游网页更换模拟器，下载脚本将拒绝新的文件。更新时先在本机审核组件和回放格式，再更新摘要并重跑全部用例。
 
+回放与教程共用 [read-layout.mjs](../scripts/read-layout.mjs)。模拟器按入口中两行 `include` 的顺序读取公共模块和版本模块。Kanata 自己读取项目入口，校验时请传入入口文件。
+
+## Windows 部署与回滚
+
+在仓库根目录执行 `./tests/deployment.ps1 -Validator "Kanata 控制台版的完整路径"`。测试在独立临时目录检查默认部署、增强版切换、重复部署、回滚、旧入口迁移和无效备份保护。最后会故意传入无效配置，预期 Kanata 报错，脚本确认原入口完好后才判定通过。
+
 ## 添加场景
 
 [cases.txt](cases.txt) 每行依次为适用配置、分组、物理输入、预期输出，以竖线分隔。适用配置为 `basic`、`plus` 或 `both`。下面两条用例分别检查右 Alt 选词和连续扩选后复制。

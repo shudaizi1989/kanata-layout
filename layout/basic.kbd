@@ -1,0 +1,17 @@
+;; 未绑定的字母快速跟在 Tab 后面时保留 Tab 本身。
+(t! setup-base
+  (layer-while-held nav)
+  (tap-on-press a b c d e f g m n q r s t v w x y z , . ; ')
+  (hold-on-press h j k l u i o p spc 1 2 3 4 5 6 7 8 9 0 - =
+                 caps lctl rctl lsft rsft ralt)
+)
+
+(deflayermap (nav)
+  h left   j down    k up    l rght
+  u pgup   i home    o end   p pgdn
+  spc @newline
+  ;; 数字行直接发送普通 F 键，避免附加已按下的修饰键。
+  1 (unmod f1)    2 (unmod f2)    3 (unmod f3)    4 (unmod f4)
+  5 (unmod f5)    6 (unmod f6)    7 (unmod f7)    8 (unmod f8)
+  9 (unmod f9)    0 (unmod f10)   - (unmod f11)   = (unmod f12)
+)

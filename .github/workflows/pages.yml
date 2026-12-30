@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'tutorial/**'
+      - 'layout/**'
+      - 'scripts/read-layout.mjs'
       - 'config/kanata.kbd'
       - 'experimental/plus.kbd'
       - 'tests/**'
