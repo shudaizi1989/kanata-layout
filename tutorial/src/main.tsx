@@ -1,0 +1,160 @@
+import {createRoot} from 'react-dom/client'
+import {useEffect,useRef,useState} from 'react'
+import {ArrowRight,BookOpen,ChartNoAxesColumn,Check,CheckCircle2,ChevronDown,ChevronRight,CircleHelp,House,Keyboard,Maximize,Menu,Minimize,Moon,PanelLeft,Sun,X} from 'lucide-react'
+import {Explore} from './Keyboard'
+import {Practice} from './Practice'
+import {lessons,groups,chapters} from './lessons'
+import layout from './layout.json'
+import './style.css'
+import './extra.css'
+
+type Page='home'|'course'|'explore'|'stats'
+type Entry={attempts:number,errors:number,ms:number,solo:number}
+type Progress={last:number,round:number,records:Record<string,Entry>}
+type Mode='live'|'demo'
+const empty=():Progress=>({last:0,round:0,records:{}})
+const initial={mode:'live' as Mode,light:false,live:empty(),demo:empty()}
+const storeKey='kanata-lab.1'
+function read(){
+  try{
+    const s=JSON.parse(localStorage.getItem(storeKey)||'null')
+    if(s&&['live','demo'].includes(s.mode)&&['live','demo'].every(m=>s[m]?.records&&lessons[s[m]?.last]&&[0,1].includes(s[m].round)))return s as typeof initial
+  }catch{/* Private browser context. */}
+  return initial
+}
+const pages=[['home','学习首页',House],['course','交互课程',BookOpen],['explore','键位探索',Keyboard],['stats','学习统计',ChartNoAxesColumn]] as const
+const total=lessons.length
+const pad=(n:number)=>String(n).padStart(2,'0')
+const minutes=(ms:number)=>ms<60000?Math.round(ms/1000)+' 秒':Math.round(ms/6000)/10+' 分钟'
+function App(){
+  const [db,setDb]=useState(read)
+  const [page,setPage]=useState<Page>('course'),[wide,setWide]=useState(false),[drawer,setDrawer]=useState(false)
+  const [collapsed,setCollapsed]=useState(false), [saved,setSaved]=useState(true)
+  const [reload,setReload]=useState(0)
+  const help=useRef<HTMLDialogElement>(null)
+  const menuTrigger=useRef<HTMLButtonElement>(null)
+  const dismissMenu=useRef<HTMLButtonElement>(null)
+  const menuWasOpen=useRef(false)
+  const {mode,light}=db, data=db[mode], {last,round,records}=data, lesson=lessons[last]
+  const [expanded,setExpanded]=useState(lesson.chapter)
+  const finished=(num:string)=>[0,1].every(r=>!!records[num+'/'+r])
+  const counts=groups.map((_,i)=>lessons.filter(l=>l.chapter===i&&finished(l.num)).length)
+  const count=counts.reduce((a,b)=>a+b,0)
+  const trials=Object.values(records)
+  const totalMs=trials.reduce((a,b)=>a+b.ms,0)
+  const recommended=lessons.map((l,i)=>({l,i,r:records[l.num+'/1']})).filter(({r})=>r)
+    .sort((x,y)=>(y.r.errors-y.r.solo)/y.r.attempts-(x.r.errors-x.r.solo)/x.r.attempts).slice(0,3)
+  const title=pages.find(([id])=>id===page)![1]
+  useEffect(()=>{
+    try{localStorage.setItem(storeKey,JSON.stringify(db));setSaved(true)}catch{setSaved(false)}
+    document.documentElement.dataset.theme=light?'light':'dark'
+  },[db,light])
+  useEffect(()=>{
+    window.scrollTo({top:0});setDrawer(false)
+    document.title=(page==='course'?lesson.title:title)+' · Kanata Lab'
+  },[page,last,round,title,lesson])
+  useEffect(()=>{setExpanded(lesson.chapter)},[lesson])
+  useEffect(()=>{
+    if(drawer)dismissMenu.current?.focus()
+    else if(menuWasOpen.current)menuTrigger.current?.focus({preventScroll:true})
+    menuWasOpen.current=drawer
+    const screen=matchMedia('(max-width:1000px)')
+    const resized=()=>{if(!screen.matches)setDrawer(false)}
+    screen.addEventListener('change',resized)
+    return ()=>screen.removeEventListener('change',resized)
+  },[drawer])
+  useEffect(()=>{
+    const close=(e:globalThis.KeyboardEvent)=>{if(e.key==='Escape'){setDrawer(false);setWide(false)}}
+    window.addEventListener('keydown',close)
+    return ()=>window.removeEventListener('keydown',close)
+  },[])
+  function update(patch:Partial<Progress>){
+    setDb(old=>({...old,[mode]:{...old[mode],...patch}}))
+  }
+  function go(i:number,r=0){
+    setPage('course');setDrawer(false);setReload(n=>n+1);update({last:i,round:r})
+    setExpanded(lessons[i].chapter)
+  }
+  function navigate(id:Page){
+    setPage(id);setDrawer(false);setWide(false);setExpanded(lesson.chapter)
+  }
+  function record(errors:number,assisted:boolean,ms:number){
+    const key=lesson.num+'/'+round
+    const prev=records[key]||{attempts:0,ms:0,errors:0,solo:0}
+    update({records:{...records,[key]:{attempts:prev.attempts+1,ms:prev.ms+ms,errors:prev.errors+errors,solo:prev.solo+Number(round&&!assisted)}}})
+  }
+  function changeMode(m:Mode){setDb({...db,mode:m});setExpanded(lessons[db[m].last].chapter)}
+  const modeName=mode==='live'?'实战':'模拟'
+  const next=lessons.findIndex((l,i)=>!finished(l.num)&&i>=last)
+  const resume=next!==-1?next:Math.max(0,lessons.findIndex(l=>!finished(l.num)))
+  return <div className={'app '+(wide||collapsed?'slim ':'')+(drawer?'drawer':'')}>
+    {drawer&&<button tabIndex={-1} className="shade" aria-label="收起导航" onClick={()=>setDrawer(false)}/>}
+    <aside id="course-nav" role={drawer?'dialog':undefined} aria-modal={drawer||undefined} aria-label="课程导航">
+      <div className="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" height="30" width="30" rx="9" fill="currentColor"/>
+        <path d="M7 8h4.5v16H7zm6 8 6.5-8H25l-6.4 8 6.4 8h-5.5z" fill="var(--ink)"/>
+      </svg>Kanata Lab<button ref={dismissMenu} className="icon onmobile" onClick={()=>setDrawer(false)} aria-label="关闭菜单"><X/></button></div>
+      <nav>{pages.map(([id,name,Icon])=><button key={id} aria-current={id===page?'page':undefined} onClick={()=>navigate(id)}><Icon/>{name}</button>)}</nav>
+      <div className="toc">
+        <div className="tocLabel">课程目录</div>
+        {groups.map((_,i)=><div className={'chapter '+(expanded===i?'expanded':'')} key={i}>
+          <button aria-expanded={expanded===i} onClick={()=>setExpanded(i===expanded?-1:i)}><span className="chNum">{pad(i+1)}</span>{chapters[i]}<ChevronDown/></button>
+          {expanded===i&&lessons.map((l,n)=>l.chapter===i&&<button className="lesson" key={l.num} aria-current={page==='course'&&n===last?'step':undefined} onClick={()=>go(n)}>
+            <i>{finished(l.num)?<Check size={11}/>:null}</i>{l.short}</button>)}
+        </div>)}
+      </div>
+      <div className="progress"><div className="split">学习进度 <span>{count} / {total}</span></div>
+        <progress value={count} max={total}/><small>{saved?'进度保存在此浏览器':'浏览器禁止存储，本次进度仅临时保存'}</small>
+      </div>
+    </aside>
+    <main inert={drawer}>
+      <header>
+        <div className="crumbs">
+          <button ref={menuTrigger} className="icon onmobile" aria-label="打开菜单" aria-controls="course-nav" aria-expanded={drawer} onClick={()=>setDrawer(true)}><Menu/></button>
+          {!wide&&<button className="icon desktop" onClick={()=>setCollapsed(!collapsed)} title="切换侧栏" aria-label="切换侧栏"><PanelLeft/></button>}
+          <b>{title}</b>
+          {page==='course'&&<><ChevronRight/><span>第{'一二三四'[lesson.chapter]}章</span><ChevronRight/><strong>{lesson.num} {lesson.short}</strong></>}
+        </div>
+        <div className="utilities">
+          <div className="switch" aria-label="练习方式">{(['live','demo'] as Mode[]).map(m=><button key={m} aria-pressed={mode===m} onClick={()=>changeMode(m)} title={m==='live'?'Kanata 已运行时使用':'浏览器模拟映射'}>{m==='live'?'实战':'模拟'}</button>)}</div>
+          <button className="icon" title="使用说明" aria-label="使用说明" onClick={()=>help.current?.showModal()}><CircleHelp/></button>
+          <button className="icon" title="切换主题" aria-label="切换主题" onClick={()=>setDb({...db,light:!light})}>{light?<Moon/>:<Sun/>}</button>
+          <button className="icon desktop" title={wide?'退出专注':'专注模式'} aria-label={wide?'退出专注':'专注模式'} onClick={()=>setWide(!wide)}>{wide?<Minimize/>:<Maximize/>}</button>
+        </div>
+      </header>
+      {page==='course'?<Practice key={[mode,last,round,reload].join('/')} index={last} round={round} real={mode==='live'} go={go} record={record}
+        advance={()=>!round?go(last,1):last<total-1?go(last+1):navigate('stats')}/>:
+      page==='explore'?<Explore open={go}/>:
+      page==='home'?<article className="other">
+        <h1>{count===total?'四章课程已完成':count?'继续学习':'从主键区开始'}</h1>
+        <p>Windows QWERTY · 基础版 · {modeName}模式</p>
+        <div className="resume split wrap"><div><h2>{lessons[resume].num}　{lessons[resume].title}</h2><p>{lessons[resume].tip}</p></div>
+          <button className="primary" onClick={()=>go(resume,records[lessons[resume].num+'/0']?1:0)}>{count===total?'重新练习':trials.length?'继续学习':'开始学习'}<ArrowRight/></button>
+        </div>
+        <h2>全部课程</h2>
+        {groups.map((g,i)=><button className="courseRow split" key={i} onClick={()=>go(lessons.findIndex(l=>l.chapter===i))}><span>{pad(i+1)}</span><b>{chapters[i]}</b><progress value={counts[i]} max={g.length}/>{counts[i]} / {g.length}<ChevronRight size={18}/></button>)}
+        {!!recommended.length&&<><h2>建议复习</h2>{recommended.map(({l,i,r})=><button key={l.num} className="courseRow split" onClick={()=>go(i,1)}><b>{l.short}</b>已练 {r.attempts} 次<ChevronRight size={16}/></button>)}</>}
+      </article>:
+      <article className="other">
+        <div className="split wrap"><h1>学习统计</h1><button className="primary" onClick={()=>go(last,round)}>继续练习<ArrowRight/></button></div>
+        <p>{modeName}模式下已完成 {count} / {total} 课，记录练习时长 {minutes(totalMs)}。跟练和独立题均完成才算学完一课。</p>
+        <p>只统计已完成的练习。独立完成指自测中没有查看提示、播放演示或借用辅助输入。</p>
+        <div className="statTable">
+          <div><span>课程</span><span>跟练</span><span>自测</span><span>独立完成</span><span>出错次数</span></div>
+          {lessons.map(({num,short},i)=>{
+            const a=records[num+'/0'],b=records[num+'/1']
+            return <button key={num} onClick={()=>go(i)}><span>{num}　{short}</span><span>{a?.attempts||'—'}</span><span>{b?.attempts||'—'}</span><span>{b?Math.round(100*b.solo/b.attempts)+'%':'—'}</span><span>{a||b?(a?.errors||0)+(b?.errors||0):'—'}{finished(num)&&<CheckCircle2 size={15}/>}</span></button>
+          })}
+        </div>
+      </article>}
+    </main>
+    <dialog ref={help} onClick={e=>{if(e.target===help.current)help.current.close()}}><div>
+      <div className="split"><h2>使用说明</h2><button className="icon" aria-label="关闭说明" onClick={()=>help.current?.close()}><X/></button></div>
+      <h3>实战 · 已启动 Kanata</h3><p>点击练习文字，用英文小写输入。网页根据系统输出判断光标、选区和文本，亮键代表建议手势。屏幕键盘也可辅助练习。</p>
+      <h3>模拟 · 未启用改键</h3><p>用屏幕键盘点按组合，或在练习框内按住 Tab 配合字母。按 Esc 退出输入。CapsLock 与右 Alt 推荐使用屏幕键盘，避免系统状态变化。</p>
+      <h3>学习进度</h3><p>每课有跟练和自测两题。可以跳过或重来。两种模式单独计数，切换会重置当前题。关闭前请完成本题。更换浏览器、移动离线文件或清除站点数据可能影响记录。</p>
+      <small>Kanata Lab · 基础版 · 配置 {layout.hash}</small>
+    </div></dialog>
+  </div>
+}
+createRoot(document.getElementById('root')!).render(<App/>)

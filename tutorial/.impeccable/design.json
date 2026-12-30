@@ -1,0 +1,921 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-30T01:22:35.696Z",
+  "title": "Design System: Kanata Lab",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "画布",
+        "canonical": "#14161b",
+        "tonalRamp": [
+          "oklch(15% 0.0025 268.2)",
+          "oklch(26% 0.0055 268.2)",
+          "oklch(38% 0.0084 268.2)",
+          "oklch(49% 0.0105 268.2)",
+          "oklch(61% 0.0105 268.2)",
+          "oklch(72% 0.0086 268.2)",
+          "oklch(84% 0.0057 268.2)",
+          "oklch(95% 0.0023 268.2)"
+        ]
+      },
+      "side": {
+        "role": "neutral",
+        "displayName": "侧栏",
+        "canonical": "#191c22",
+        "tonalRamp": [
+          "oklch(15% 0.0030 264.3)",
+          "oklch(26% 0.0065 264.3)",
+          "oklch(38% 0.0100 264.3)",
+          "oklch(49% 0.0125 264.3)",
+          "oklch(61% 0.0125 264.3)",
+          "oklch(72% 0.0103 264.3)",
+          "oklch(84% 0.0068 264.3)",
+          "oklch(95% 0.0028 264.3)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "编辑区",
+        "canonical": "#101216",
+        "tonalRamp": [
+          "oklch(15% 0.0021 264.3)",
+          "oklch(26% 0.0046 264.3)",
+          "oklch(38% 0.0071 264.3)",
+          "oklch(49% 0.0088 264.3)",
+          "oklch(61% 0.0088 264.3)",
+          "oklch(72% 0.0072 264.3)",
+          "oklch(84% 0.0048 264.3)",
+          "oklch(95% 0.0019 264.3)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "分隔线",
+        "canonical": "#2c3038",
+        "tonalRamp": [
+          "oklch(15% 0.0037 264.3)",
+          "oklch(26% 0.0080 264.3)",
+          "oklch(38% 0.0124 264.3)",
+          "oklch(49% 0.0155 264.3)",
+          "oklch(61% 0.0155 264.3)",
+          "oklch(72% 0.0127 264.3)",
+          "oklch(84% 0.0083 264.3)",
+          "oklch(95% 0.0034 264.3)"
+        ]
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "控件边线",
+        "canonical": "#353a43",
+        "tonalRamp": [
+          "oklch(15% 0.0041 262.3)",
+          "oklch(26% 0.0089 262.3)",
+          "oklch(38% 0.0137 262.3)",
+          "oklch(49% 0.0171 262.3)",
+          "oklch(61% 0.0171 262.3)",
+          "oklch(72% 0.0141 262.3)",
+          "oklch(84% 0.0093 262.3)",
+          "oklch(95% 0.0038 262.3)"
+        ]
+      },
+      "hover": {
+        "role": "neutral",
+        "displayName": "悬停底色",
+        "canonical": "#252a32",
+        "tonalRamp": [
+          "oklch(15% 0.0039 259.8)",
+          "oklch(26% 0.0085 259.8)",
+          "oklch(38% 0.0131 259.8)",
+          "oklch(49% 0.0164 259.8)",
+          "oklch(61% 0.0164 259.8)",
+          "oklch(72% 0.0134 259.8)",
+          "oklch(84% 0.0088 259.8)",
+          "oklch(95% 0.0036 259.8)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "正文",
+        "canonical": "#eff1f6",
+        "tonalRamp": [
+          "oklch(15% 0.0017 268.5)",
+          "oklch(26% 0.0037 268.5)",
+          "oklch(38% 0.0056 268.5)",
+          "oklch(49% 0.0070 268.5)",
+          "oklch(61% 0.0070 268.5)",
+          "oklch(72% 0.0058 268.5)",
+          "oklch(84% 0.0038 268.5)",
+          "oklch(95% 0.0015 268.5)"
+        ]
+      },
+      "dim": {
+        "role": "neutral",
+        "displayName": "说明",
+        "canonical": "#b5bbc6",
+        "tonalRamp": [
+          "oklch(15% 0.0041 262.7)",
+          "oklch(26% 0.0088 262.7)",
+          "oklch(38% 0.0135 262.7)",
+          "oklch(49% 0.0169 262.7)",
+          "oklch(61% 0.0169 262.7)",
+          "oklch(72% 0.0139 262.7)",
+          "oklch(84% 0.0091 262.7)",
+          "oklch(95% 0.0037 262.7)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "次要文字",
+        "canonical": "#959daa",
+        "tonalRamp": [
+          "oklch(15% 0.0051 260.2)",
+          "oklch(26% 0.0110 260.2)",
+          "oklch(38% 0.0169 260.2)",
+          "oklch(49% 0.0211 260.2)",
+          "oklch(61% 0.0211 260.2)",
+          "oklch(72% 0.0173 260.2)",
+          "oklch(84% 0.0114 260.2)",
+          "oklch(95% 0.0047 260.2)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "薄荷绿",
+        "canonical": "#65e1bf",
+        "tonalRamp": [
+          "oklch(15% 0.0293 172.6)",
+          "oklch(26% 0.0634 172.6)",
+          "oklch(38% 0.0976 172.6)",
+          "oklch(49% 0.1220 172.6)",
+          "oklch(61% 0.1220 172.6)",
+          "oklch(72% 0.1000 172.6)",
+          "oklch(84% 0.0659 172.6)",
+          "oklch(95% 0.0268 172.6)"
+        ]
+      },
+      "solid": {
+        "role": "primary",
+        "displayName": "主按钮底色",
+        "canonical": "#64e4be",
+        "tonalRamp": [
+          "oklch(15% 0.0304 170.8)",
+          "oklch(26% 0.0659 170.8)",
+          "oklch(38% 0.1015 170.8)",
+          "oklch(49% 0.1268 170.8)",
+          "oklch(61% 0.1268 170.8)",
+          "oklch(72% 0.1040 170.8)",
+          "oklch(84% 0.0685 170.8)",
+          "oklch(95% 0.0279 170.8)"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "主按钮文字",
+        "canonical": "#0d2a23",
+        "tonalRamp": [
+          "oklch(15% 0.0090 175.0)",
+          "oklch(26% 0.0195 175.0)",
+          "oklch(38% 0.0299 175.0)",
+          "oklch(49% 0.0374 175.0)",
+          "oklch(61% 0.0374 175.0)",
+          "oklch(72% 0.0307 175.0)",
+          "oklch(84% 0.0202 175.0)",
+          "oklch(95% 0.0082 175.0)"
+        ]
+      },
+      "tint": {
+        "role": "primary",
+        "displayName": "选中底色",
+        "canonical": "#203b36",
+        "tonalRamp": [
+          "oklch(15% 0.0083 180.9)",
+          "oklch(26% 0.0179 180.9)",
+          "oklch(38% 0.0275 180.9)",
+          "oklch(49% 0.0344 180.9)",
+          "oklch(61% 0.0344 180.9)",
+          "oklch(72% 0.0282 180.9)",
+          "oklch(84% 0.0186 180.9)",
+          "oklch(95% 0.0076 180.9)"
+        ]
+      },
+      "gold": {
+        "role": "secondary",
+        "displayName": "琥珀色",
+        "canonical": "#f3c074",
+        "tonalRamp": [
+          "oklch(15% 0.0266 76.3)",
+          "oklch(26% 0.0576 76.3)",
+          "oklch(38% 0.0885 76.3)",
+          "oklch(49% 0.1107 76.3)",
+          "oklch(61% 0.1107 76.3)",
+          "oklch(72% 0.0908 76.3)",
+          "oklch(84% 0.0598 76.3)",
+          "oklch(95% 0.0243 76.3)"
+        ]
+      },
+      "purple": {
+        "role": "tertiary",
+        "displayName": "淡紫色",
+        "canonical": "#c5a6ff",
+        "tonalRamp": [
+          "oklch(15% 0.0306 299.5)",
+          "oklch(26% 0.0663 299.5)",
+          "oklch(38% 0.1020 299.5)",
+          "oklch(49% 0.1275 299.5)",
+          "oklch(61% 0.1275 299.5)",
+          "oklch(72% 0.1046 299.5)",
+          "oklch(84% 0.0689 299.5)",
+          "oklch(95% 0.0281 299.5)"
+        ]
+      },
+      "red": {
+        "role": "error",
+        "displayName": "珊瑚红",
+        "canonical": "#ff998f",
+        "tonalRamp": [
+          "oklch(15% 0.0298 26.2)",
+          "oklch(26% 0.0645 26.2)",
+          "oklch(38% 0.0992 26.2)",
+          "oklch(49% 0.1240 26.2)",
+          "oklch(61% 0.1240 26.2)",
+          "oklch(72% 0.1017 26.2)",
+          "oklch(84% 0.0670 26.2)",
+          "oklch(95% 0.0273 26.2)"
+        ]
+      },
+      "tray": {
+        "role": "neutral",
+        "displayName": "键盘底座",
+        "canonical": "#0f1115",
+        "tonalRamp": [
+          "oklch(15% 0.0021 264.3)",
+          "oklch(26% 0.0046 264.3)",
+          "oklch(38% 0.0071 264.3)",
+          "oklch(49% 0.0089 264.3)",
+          "oklch(61% 0.0089 264.3)",
+          "oklch(72% 0.0073 264.3)",
+          "oklch(84% 0.0048 264.3)",
+          "oklch(95% 0.0020 264.3)"
+        ]
+      },
+      "cap": {
+        "role": "neutral",
+        "displayName": "普通键面",
+        "canonical": "#31353e",
+        "tonalRamp": [
+          "oklch(15% 0.0040 266.4)",
+          "oklch(26% 0.0088 266.4)",
+          "oklch(38% 0.0135 266.4)",
+          "oklch(49% 0.0169 266.4)",
+          "oklch(61% 0.0169 266.4)",
+          "oklch(72% 0.0138 266.4)",
+          "oklch(84% 0.0091 266.4)",
+          "oklch(95% 0.0037 266.4)"
+        ]
+      },
+      "wide": {
+        "role": "neutral",
+        "displayName": "宽键键面",
+        "canonical": "#292d36",
+        "tonalRamp": [
+          "oklch(15% 0.0042 266.4)",
+          "oklch(26% 0.0090 266.4)",
+          "oklch(38% 0.0139 266.4)",
+          "oklch(49% 0.0173 266.4)",
+          "oklch(61% 0.0173 266.4)",
+          "oklch(72% 0.0142 266.4)",
+          "oklch(84% 0.0094 266.4)",
+          "oklch(95% 0.0038 266.4)"
+        ]
+      },
+      "rim": {
+        "role": "neutral",
+        "displayName": "键帽上沿",
+        "canonical": "#464b54",
+        "tonalRamp": [
+          "oklch(15% 0.0039 262.3)",
+          "oklch(26% 0.0085 262.3)",
+          "oklch(38% 0.0131 262.3)",
+          "oklch(49% 0.0164 262.3)",
+          "oklch(61% 0.0164 262.3)",
+          "oklch(72% 0.0134 262.3)",
+          "oklch(84% 0.0089 262.3)",
+          "oklch(95% 0.0036 262.3)"
+        ]
+      },
+      "edge": {
+        "role": "neutral",
+        "displayName": "键帽下沿",
+        "canonical": "#1e222b",
+        "tonalRamp": [
+          "oklch(15% 0.0043 266.3)",
+          "oklch(26% 0.0094 266.3)",
+          "oklch(38% 0.0145 266.3)",
+          "oklch(49% 0.0181 266.3)",
+          "oklch(61% 0.0181 266.3)",
+          "oklch(72% 0.0148 266.3)",
+          "oklch(84% 0.0098 266.3)",
+          "oklch(95% 0.0040 266.3)"
+        ]
+      },
+      "letters": {
+        "role": "neutral",
+        "displayName": "键面文字",
+        "canonical": "#e1e5eb",
+        "tonalRamp": [
+          "oklch(15% 0.0022 258.3)",
+          "oklch(26% 0.0048 258.3)",
+          "oklch(38% 0.0074 258.3)",
+          "oklch(49% 0.0092 258.3)",
+          "oklch(61% 0.0092 258.3)",
+          "oklch(72% 0.0076 258.3)",
+          "oklch(84% 0.0050 258.3)",
+          "oklch(95% 0.0020 258.3)"
+        ]
+      },
+      "light-bg": {
+        "role": "neutral",
+        "displayName": "浅色主题 · 画布",
+        "canonical": "#f9fafb",
+        "tonalRamp": [
+          "oklch(15% 0.0004 247.8)",
+          "oklch(26% 0.0009 247.8)",
+          "oklch(38% 0.0014 247.8)",
+          "oklch(49% 0.0017 247.8)",
+          "oklch(61% 0.0017 247.8)",
+          "oklch(72% 0.0014 247.8)",
+          "oklch(84% 0.0009 247.8)",
+          "oklch(95% 0.0004 247.8)"
+        ]
+      },
+      "light-side": {
+        "role": "neutral",
+        "displayName": "浅色主题 · 侧栏",
+        "canonical": "#f0f2f5",
+        "tonalRamp": [
+          "oklch(15% 0.0011 258.3)",
+          "oklch(26% 0.0024 258.3)",
+          "oklch(38% 0.0036 258.3)",
+          "oklch(49% 0.0046 258.3)",
+          "oklch(61% 0.0046 258.3)",
+          "oklch(72% 0.0037 258.3)",
+          "oklch(84% 0.0025 258.3)",
+          "oklch(95% 0.0010 258.3)"
+        ]
+      },
+      "light-paper": {
+        "role": "neutral",
+        "displayName": "浅色主题 · 编辑区",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(26% 0.0000 0.0)",
+          "oklch(38% 0.0000 0.0)",
+          "oklch(49% 0.0000 0.0)",
+          "oklch(61% 0.0000 0.0)",
+          "oklch(72% 0.0000 0.0)",
+          "oklch(84% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "light-line": {
+        "role": "neutral",
+        "displayName": "浅色主题 · 分隔线",
+        "canonical": "#dde2e9",
+        "tonalRamp": [
+          "oklch(15% 0.0026 256.7)",
+          "oklch(26% 0.0057 256.7)",
+          "oklch(38% 0.0088 256.7)",
+          "oklch(49% 0.0110 256.7)",
+          "oklch(61% 0.0110 256.7)",
+          "oklch(72% 0.0090 256.7)",
+          "oklch(84% 0.0059 256.7)",
+          "oklch(95% 0.0024 256.7)"
+        ]
+      },
+      "light-control": {
+        "role": "neutral",
+        "displayName": "浅色主题 · 控件边线",
+        "canonical": "#c9d0da",
+        "tonalRamp": [
+          "oklch(15% 0.0038 257.2)",
+          "oklch(26% 0.0082 257.2)",
+          "oklch(38% 0.0127 257.2)",
+          "oklch(49% 0.0158 257.2)",
+          "oklch(61% 0.0158 257.2)",
+          "oklch(72% 0.0130 257.2)",
+          "oklch(84% 0.0086 257.2)",
+          "oklch(95% 0.0035 257.2)"
+        ]
+      },
+      "light-hover": {
+        "role": "neutral",
+        "displayName": "浅色主题 · 悬停底色",
+        "canonical": "#e7eaf0",
+        "tonalRamp": [
+          "oklch(15% 0.0021 264.5)",
+          "oklch(26% 0.0045 264.5)",
+          "oklch(38% 0.0070 264.5)",
+          "oklch(49% 0.0087 264.5)",
+          "oklch(61% 0.0087 264.5)",
+          "oklch(72% 0.0071 264.5)",
+          "oklch(84% 0.0047 264.5)",
+          "oklch(95% 0.0019 264.5)"
+        ]
+      },
+      "light-text": {
+        "role": "neutral",
+        "displayName": "浅色主题 · 正文",
+        "canonical": "#18212b",
+        "tonalRamp": [
+          "oklch(15% 0.0056 251.4)",
+          "oklch(26% 0.0121 251.4)",
+          "oklch(38% 0.0185 251.4)",
+          "oklch(49% 0.0232 251.4)",
+          "oklch(61% 0.0232 251.4)",
+          "oklch(72% 0.0190 251.4)",
+          "oklch(84% 0.0125 251.4)",
+          "oklch(95% 0.0051 251.4)"
+        ]
+      },
+      "light-dim": {
+        "role": "neutral",
+        "displayName": "浅色主题 · 说明",
+        "canonical": "#485569",
+        "tonalRamp": [
+          "oklch(15% 0.0088 258.9)",
+          "oklch(26% 0.0192 258.9)",
+          "oklch(38% 0.0295 258.9)",
+          "oklch(49% 0.0369 258.9)",
+          "oklch(61% 0.0369 258.9)",
+          "oklch(72% 0.0302 258.9)",
+          "oklch(84% 0.0199 258.9)",
+          "oklch(95% 0.0081 258.9)"
+        ]
+      },
+      "light-muted": {
+        "role": "neutral",
+        "displayName": "浅色主题 · 次要文字",
+        "canonical": "#5c697c",
+        "tonalRamp": [
+          "oklch(15% 0.0082 257.8)",
+          "oklch(26% 0.0177 257.8)",
+          "oklch(38% 0.0273 257.8)",
+          "oklch(49% 0.0341 257.8)",
+          "oklch(61% 0.0341 257.8)",
+          "oklch(72% 0.0280 257.8)",
+          "oklch(84% 0.0184 257.8)",
+          "oklch(95% 0.0075 257.8)"
+        ]
+      },
+      "light-accent": {
+        "role": "primary",
+        "displayName": "浅色主题 · 薄荷绿",
+        "canonical": "#007659",
+        "tonalRamp": [
+          "oklch(15% 0.0244 168.3)",
+          "oklch(26% 0.0528 168.3)",
+          "oklch(38% 0.0812 168.3)",
+          "oklch(49% 0.1015 168.3)",
+          "oklch(61% 0.1015 168.3)",
+          "oklch(72% 0.0832 168.3)",
+          "oklch(84% 0.0548 168.3)",
+          "oklch(95% 0.0223 168.3)"
+        ]
+      },
+      "light-solid": {
+        "role": "primary",
+        "displayName": "浅色主题 · 主按钮底色",
+        "canonical": "#54deb7",
+        "tonalRamp": [
+          "oklch(15% 0.0318 171.0)",
+          "oklch(26% 0.0688 171.0)",
+          "oklch(38% 0.1059 171.0)",
+          "oklch(49% 0.1324 171.0)",
+          "oklch(61% 0.1324 171.0)",
+          "oklch(72% 0.1085 171.0)",
+          "oklch(84% 0.0715 171.0)",
+          "oklch(95% 0.0291 171.0)"
+        ]
+      },
+      "light-ink": {
+        "role": "primary",
+        "displayName": "浅色主题 · 主按钮文字",
+        "canonical": "#08251d",
+        "tonalRamp": [
+          "oklch(15% 0.0091 171.7)",
+          "oklch(26% 0.0198 171.7)",
+          "oklch(38% 0.0304 171.7)",
+          "oklch(49% 0.0380 171.7)",
+          "oklch(61% 0.0380 171.7)",
+          "oklch(72% 0.0312 171.7)",
+          "oklch(84% 0.0205 171.7)",
+          "oklch(95% 0.0084 171.7)"
+        ]
+      },
+      "light-tint": {
+        "role": "primary",
+        "displayName": "浅色主题 · 选中底色",
+        "canonical": "#d7f2e9",
+        "tonalRamp": [
+          "oklch(15% 0.0074 173.6)",
+          "oklch(26% 0.0160 173.6)",
+          "oklch(38% 0.0246 173.6)",
+          "oklch(49% 0.0307 173.6)",
+          "oklch(61% 0.0307 173.6)",
+          "oklch(72% 0.0252 173.6)",
+          "oklch(84% 0.0166 173.6)",
+          "oklch(95% 0.0068 173.6)"
+        ]
+      },
+      "light-gold": {
+        "role": "secondary",
+        "displayName": "浅色主题 · 琥珀色",
+        "canonical": "#985500",
+        "tonalRamp": [
+          "oklch(15% 0.0287 61.3)",
+          "oklch(26% 0.0623 61.3)",
+          "oklch(38% 0.0958 61.3)",
+          "oklch(49% 0.1198 61.3)",
+          "oklch(61% 0.1198 61.3)",
+          "oklch(72% 0.0982 61.3)",
+          "oklch(84% 0.0647 61.3)",
+          "oklch(95% 0.0263 61.3)"
+        ]
+      },
+      "light-purple": {
+        "role": "tertiary",
+        "displayName": "浅色主题 · 淡紫色",
+        "canonical": "#7242b0",
+        "tonalRamp": [
+          "oklch(15% 0.0404 300.4)",
+          "oklch(26% 0.0876 300.4)",
+          "oklch(38% 0.1348 300.4)",
+          "oklch(49% 0.1685 300.4)",
+          "oklch(61% 0.1685 300.4)",
+          "oklch(72% 0.1382 300.4)",
+          "oklch(84% 0.0910 300.4)",
+          "oklch(95% 0.0371 300.4)"
+        ]
+      },
+      "light-red": {
+        "role": "error",
+        "displayName": "浅色主题 · 珊瑚红",
+        "canonical": "#bc423a",
+        "tonalRamp": [
+          "oklch(15% 0.0381 27.3)",
+          "oklch(26% 0.0825 27.3)",
+          "oklch(38% 0.1270 27.3)",
+          "oklch(49% 0.1587 27.3)",
+          "oklch(61% 0.1587 27.3)",
+          "oklch(72% 0.1301 27.3)",
+          "oklch(84% 0.0857 27.3)",
+          "oklch(95% 0.0349 27.3)"
+        ]
+      },
+      "light-tray": {
+        "role": "neutral",
+        "displayName": "浅色主题 · 键盘底座",
+        "canonical": "#dce0e6",
+        "tonalRamp": [
+          "oklch(15% 0.0022 258.3)",
+          "oklch(26% 0.0048 258.3)",
+          "oklch(38% 0.0074 258.3)",
+          "oklch(49% 0.0092 258.3)",
+          "oklch(61% 0.0092 258.3)",
+          "oklch(72% 0.0076 258.3)",
+          "oklch(84% 0.0050 258.3)",
+          "oklch(95% 0.0020 258.3)"
+        ]
+      },
+      "light-cap": {
+        "role": "neutral",
+        "displayName": "浅色主题 · 普通键面",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(26% 0.0000 0.0)",
+          "oklch(38% 0.0000 0.0)",
+          "oklch(49% 0.0000 0.0)",
+          "oklch(61% 0.0000 0.0)",
+          "oklch(72% 0.0000 0.0)",
+          "oklch(84% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "light-wide": {
+        "role": "neutral",
+        "displayName": "浅色主题 · 宽键键面",
+        "canonical": "#f3f5f9",
+        "tonalRamp": [
+          "oklch(15% 0.0014 264.5)",
+          "oklch(26% 0.0030 264.5)",
+          "oklch(38% 0.0046 264.5)",
+          "oklch(49% 0.0057 264.5)",
+          "oklch(61% 0.0057 264.5)",
+          "oklch(72% 0.0047 264.5)",
+          "oklch(84% 0.0031 264.5)",
+          "oklch(95% 0.0013 264.5)"
+        ]
+      },
+      "light-rim": {
+        "role": "neutral",
+        "displayName": "浅色主题 · 键帽上沿",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(26% 0.0000 0.0)",
+          "oklch(38% 0.0000 0.0)",
+          "oklch(49% 0.0000 0.0)",
+          "oklch(61% 0.0000 0.0)",
+          "oklch(72% 0.0000 0.0)",
+          "oklch(84% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "light-edge": {
+        "role": "neutral",
+        "displayName": "浅色主题 · 键帽下沿",
+        "canonical": "#b3bcc9",
+        "tonalRamp": [
+          "oklch(15% 0.0050 257.5)",
+          "oklch(26% 0.0109 257.5)",
+          "oklch(38% 0.0168 257.5)",
+          "oklch(49% 0.0210 257.5)",
+          "oklch(61% 0.0210 257.5)",
+          "oklch(72% 0.0172 257.5)",
+          "oklch(84% 0.0113 257.5)",
+          "oklch(95% 0.0046 257.5)"
+        ]
+      },
+      "light-letters": {
+        "role": "neutral",
+        "displayName": "浅色主题 · 键面文字",
+        "canonical": "#27334a",
+        "tonalRamp": [
+          "oklch(15% 0.0107 262.9)",
+          "oklch(26% 0.0231 262.9)",
+          "oklch(38% 0.0355 262.9)",
+          "oklch(49% 0.0444 262.9)",
+          "oklch(61% 0.0444 262.9)",
+          "oklch(72% 0.0364 262.9)",
+          "oklch(84% 0.0240 262.9)",
+          "oklch(95% 0.0098 262.9)"
+        ]
+      },
+      "solid-hover": {
+        "role": "primary",
+        "displayName": "主按钮悬停",
+        "canonical": "#80efce",
+        "tonalRamp": [
+          "oklch(15% 0.0272 172.1)",
+          "oklch(26% 0.0590 172.1)",
+          "oklch(38% 0.0907 172.1)",
+          "oklch(49% 0.1134 172.1)",
+          "oklch(61% 0.1134 172.1)",
+          "oklch(72% 0.0930 172.1)",
+          "oklch(84% 0.0613 172.1)",
+          "oklch(95% 0.0250 172.1)"
+        ]
+      },
+      "hold-face": {
+        "role": "secondary",
+        "displayName": "按住键面",
+        "canonical": "#efbc73",
+        "tonalRamp": [
+          "oklch(15% 0.0260 75.2)",
+          "oklch(26% 0.0563 75.2)",
+          "oklch(38% 0.0865 75.2)",
+          "oklch(49% 0.1082 75.2)",
+          "oklch(61% 0.1082 75.2)",
+          "oklch(72% 0.0887 75.2)",
+          "oklch(84% 0.0584 75.2)",
+          "oklch(95% 0.0238 75.2)"
+        ]
+      },
+      "modifier-face": {
+        "role": "tertiary",
+        "displayName": "修饰键面",
+        "canonical": "#bfa7ee",
+        "tonalRamp": [
+          "oklch(15% 0.0246 299.5)",
+          "oklch(26% 0.0533 299.5)",
+          "oklch(38% 0.0820 299.5)",
+          "oklch(49% 0.1025 299.5)",
+          "oklch(61% 0.1025 299.5)",
+          "oklch(72% 0.0840 299.5)",
+          "oklch(84% 0.0553 299.5)",
+          "oklch(95% 0.0225 299.5)"
+        ]
+      },
+      "strike-letter": {
+        "role": "primary",
+        "displayName": "目标键文字",
+        "canonical": "#142328",
+        "tonalRamp": [
+          "oklch(15% 0.0054 220.9)",
+          "oklch(26% 0.0117 220.9)",
+          "oklch(38% 0.0180 220.9)",
+          "oklch(49% 0.0225 220.9)",
+          "oklch(61% 0.0225 220.9)",
+          "oklch(72% 0.0184 220.9)",
+          "oklch(84% 0.0121 220.9)",
+          "oklch(95% 0.0049 220.9)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "页面主标题",
+        "purpose": "标出当前课程目标。"
+      },
+      "title": {
+        "displayName": "区块标题",
+        "purpose": "区分课程和功能分区。"
+      },
+      "body": {
+        "displayName": "正文",
+        "purpose": "界面文字与操作说明。"
+      },
+      "practice": {
+        "displayName": "单行练习",
+        "purpose": "逐字符观察光标位置。"
+      },
+      "practice-multi": {
+        "displayName": "多行练习",
+        "purpose": "并排核对各行文本。"
+      },
+      "hint": {
+        "displayName": "提示键",
+        "purpose": "表示需要按下的键。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "tray",
+        "value": "inset 0 1px 2px #0002",
+        "purpose": "键盘底座内沿"
+      },
+      {
+        "name": "key",
+        "value": "0 3px 0 var(--bottom),0 5px 4px #0002",
+        "purpose": "未按下的键帽"
+      },
+      {
+        "name": "pressed",
+        "value": "0 1px 1px #0003",
+        "purpose": "按下的键帽"
+      },
+      {
+        "name": "lesson",
+        "value": "inset 0 0 0 2px var(--side)",
+        "purpose": "当前课程节点"
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "180ms cubic-bezier(.22,.72,.2,1)",
+        "purpose": "按钮前景、底色和阴影，编辑框边线"
+      },
+      {
+        "name": "key-press",
+        "value": "100ms ease-out",
+        "purpose": "键帽按下位移"
+      },
+      {
+        "name": "key-depth",
+        "value": "110ms ease-out",
+        "purpose": "键帽阴影"
+      },
+      {
+        "name": "key-color",
+        "value": "120ms ease-out",
+        "purpose": "键帽底色"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "max-width-sidebar",
+        "value": "1200px"
+      },
+      {
+        "name": "max-width-drawer",
+        "value": "1000px"
+      },
+      {
+        "name": "max-width-mobile",
+        "value": "760px"
+      },
+      {
+        "name": "max-width-keyboard",
+        "value": "610px"
+      },
+      {
+        "name": "max-height-desktop-compact",
+        "value": "955px"
+      },
+      {
+        "name": "max-height-desktop-short",
+        "value": "825px"
+      },
+      {
+        "name": "max-height-desktop-minimal",
+        "value": "739px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "主按钮",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "回到当前进度。",
+      "html": "<button type=\"button\" class=\"ds-button-primary\">继续学习</button>",
+      "css": ".ds-button-primary{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;border:0;border-radius:8px;padding:0 16px;height:38px;gap:8px;background:none;color:var(--text,#eff1f6);font:500 14px/1.3 var(--sans,\"Segoe UI\",\"Microsoft YaHei UI\",\"Microsoft YaHei\",sans-serif);cursor:pointer;transition:color var(--ease,180ms cubic-bezier(.22,.72,.2,1)),background-color var(--ease,180ms cubic-bezier(.22,.72,.2,1));background:var(--solid,#64e4be);color:var(--ink,#0d2a23);font-weight:650}.ds-button-primary:hover:enabled,.ds-button-primary:active:enabled{background:#80efce}.ds-button-primary:focus-visible{outline:2px solid var(--accent,#65e1bf);outline-offset:2px}.ds-button-primary:disabled{cursor:default;opacity:.45}@media(prefers-reduced-motion:reduce){.ds-button-primary{transition:none}}"
+    },
+    {
+      "name": "描边按钮",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "打开操作演示。",
+      "html": "<button type=\"button\" class=\"ds-button-outline\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" stroke=\"var(--accent,#65e1bf)\" stroke-width=\"1.8\" fill=\"none\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 3L20 12 5 21Z\"/></svg>观看演示</button>",
+      "css": ".ds-button-outline{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;border:0;border-radius:8px;padding:0 16px;height:38px;gap:8px;background:none;color:var(--text,#eff1f6);font:500 14px/1.3 var(--sans,\"Segoe UI\",\"Microsoft YaHei UI\",\"Microsoft YaHei\",sans-serif);cursor:pointer;transition:color var(--ease,180ms cubic-bezier(.22,.72,.2,1)),background-color var(--ease,180ms cubic-bezier(.22,.72,.2,1));border:1px solid var(--control,#353a43);background:var(--side,#191c22)}.ds-button-outline:hover:enabled,.ds-button-outline:active:enabled{color:var(--text,#eff1f6);background:var(--hover,#252a32)}.ds-button-outline:focus-visible{outline:2px solid var(--accent,#65e1bf);outline-offset:2px}.ds-button-outline:disabled{cursor:default;opacity:.45}@media(prefers-reduced-motion:reduce){.ds-button-outline{transition:none}}"
+    },
+    {
+      "name": "轻量按钮",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "在练习中展开提示。",
+      "html": "<button type=\"button\" class=\"ds-button-quiet\">查看提示</button>",
+      "css": ".ds-button-quiet{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;border:0;border-radius:8px;padding:0 16px;height:38px;gap:8px;background:none;color:var(--text,#eff1f6);font:500 14px/1.3 var(--sans,\"Segoe UI\",\"Microsoft YaHei UI\",\"Microsoft YaHei\",sans-serif);cursor:pointer;transition:color var(--ease,180ms cubic-bezier(.22,.72,.2,1)),background-color var(--ease,180ms cubic-bezier(.22,.72,.2,1));padding:7px 9px;height:auto;color:var(--dim,#b5bbc6)}.ds-button-quiet:hover:enabled,.ds-button-quiet:active:enabled{color:var(--text,#eff1f6);background:var(--hover,#252a32)}.ds-button-quiet:focus-visible{outline:2px solid var(--accent,#65e1bf);outline-offset:2px}.ds-button-quiet:disabled{cursor:default;opacity:.45}@media(prefers-reduced-motion:reduce){.ds-button-quiet{transition:none}}"
+    },
+    {
+      "name": "当前导航",
+      "kind": "nav",
+      "refersTo": "nav-current",
+      "description": "标记当前模块。",
+      "html": "<button type=\"button\" class=\"ds-nav-current\" aria-current=\"page\">交互课程</button>",
+      "css": ".ds-nav-current{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;border:0;border-radius:8px;padding:0 16px;height:38px;gap:8px;background:none;color:var(--text,#eff1f6);font:500 14px/1.3 var(--sans,\"Segoe UI\",\"Microsoft YaHei UI\",\"Microsoft YaHei\",sans-serif);cursor:pointer;transition:color var(--ease,180ms cubic-bezier(.22,.72,.2,1)),background-color var(--ease,180ms cubic-bezier(.22,.72,.2,1));background:var(--tint,#203b36);color:var(--accent,#65e1bf);padding:0 14px;font-size:14.42px;font-weight:600;height:42px}.ds-nav-current:hover:enabled,.ds-nav-current:active:enabled{color:var(--accent,#65e1bf);background:var(--tint,#203b36)}.ds-nav-current:focus-visible{outline:2px solid var(--accent,#65e1bf);outline-offset:2px}.ds-nav-current:disabled{cursor:default;opacity:.45}@media(prefers-reduced-motion:reduce){.ds-nav-current{transition:none}}"
+    },
+    {
+      "name": "键位搜索",
+      "kind": "input",
+      "refersTo": "search",
+      "description": "按名称查找键位。",
+      "html": "<label class=\"ds-search\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"m15 15 6 6\"/></svg><input aria-label=\"搜索键位\" placeholder=\"搜索键位\" /></label>",
+      "css": ".ds-search{display:inline-flex;align-items:center;gap:10px;padding:9px 12px;background:var(--paper,#101216);border-radius:8px;border:1px solid var(--control,#353a43);color:var(--muted,#959daa)}.ds-search input{border:0;background:none;color:var(--text,#eff1f6);font:14px var(--sans,\"Segoe UI\",\"Microsoft YaHei UI\",\"Microsoft YaHei\",sans-serif);max-width:205px}.ds-search input::placeholder{color:var(--muted,#959daa)}.ds-search input:hover,.ds-search input:active{cursor:text}.ds-search input:focus-visible{outline:2px solid var(--accent,#65e1bf);outline-offset:2px}"
+    },
+    {
+      "name": "组合键提示",
+      "kind": "chip",
+      "refersTo": "hint-hold",
+      "description": "通过文字说明按住和点按的区别。",
+      "html": "<div class=\"ds-note\">按住 <kbd>Tab</kbd> 点按 <kbd>H</kbd></div>",
+      "css": ".ds-note{display:inline-flex;align-items:center;gap:9px;background:var(--bg,#14161b);color:var(--dim,#b5bbc6);font:13.58px/1.6 var(--sans,\"Segoe UI\",\"Microsoft YaHei UI\",\"Microsoft YaHei\",sans-serif)}.ds-note kbd{padding:3px 8px;font:600 13.16px/1.25 var(--mono,\"Cascadia Mono\",Consolas,\"Microsoft YaHei\",monospace);background:var(--hover,#252a32);border:1px solid var(--control,#353a43);border-bottom-width:2px;border-radius:6px;color:var(--accent,#65e1bf)}.ds-note kbd:first-child{color:var(--gold,#f3c074)}"
+    },
+    {
+      "name": "练习区",
+      "kind": "custom",
+      "refersTo": "editor",
+      "description": "显示待修改片段和光标。",
+      "html": "<div class=\"ds-editor\"><div class=\"ds-title\">补上 h，把 nigt 改成 night。</div><div class=\"ds-line\">Good <span>nigt</span><i></i></div></div>",
+      "css": ".ds-editor{background:var(--paper,#101216);border:1px solid color-mix(in srgb,var(--accent,#65e1bf) 48%,var(--line,#2c3038));border-radius:14px;overflow:hidden;color:var(--text,#eff1f6)}.ds-title{padding:7px 14px 7px 21px;font:13.44px/1.55 var(--sans,\"Segoe UI\",\"Microsoft YaHei UI\",\"Microsoft YaHei\",sans-serif);background:color-mix(in srgb,var(--side,#191c22) 85%,transparent);border-bottom:1px solid var(--line,#2c3038)}.ds-line{padding:20px 34px 8px;min-height:73px;font:28.7px/1.6 var(--mono,\"Cascadia Mono\",Consolas,\"Microsoft YaHei\",monospace);font-variant-ligatures:none}.ds-line span{border-bottom:2px solid var(--gold,#f3c074);padding-bottom:3px}.ds-line i{display:inline-block;vertical-align:middle;width:2px;height:1.17em;background:var(--accent,#65e1bf)}"
+    },
+    {
+      "name": "目标键",
+      "kind": "button",
+      "refersTo": "key-strike",
+      "description": "键面同时显示实体键与映射方向。",
+      "html": "<button class=\"ds-key\" type=\"button\" aria-label=\"H，向左\">H<svg viewBox=\"0 0 24 24\" width=\"19\" height=\"19\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"M21 12H3m8-8-8 8 8 8\"/></svg></button>",
+      "css": ".ds-key{position:relative;display:inline-flex;align-items:flex-start;justify-content:flex-start;padding:2px 0 0 7px;box-sizing:border-box;width:56px;height:46px;background:linear-gradient(175deg,color-mix(in srgb,var(--solid,#64e4be) 96%,white),var(--solid,#64e4be) 55%);border:1px solid #94efd9;border-bottom-color:#267e67;box-shadow:0 3px 0 #267e67,0 5px 4px #0002;color:#142328;cursor:pointer;font:650 14.57px var(--sans,\"Segoe UI\",\"Microsoft YaHei UI\",\"Microsoft YaHei\",sans-serif);border-radius:7.7px;transition:transform 100ms ease-out,box-shadow 110ms ease-out,background 120ms ease-out}.ds-key svg{position:absolute;bottom:7%;right:10%}.ds-key:hover{transform:translateY(-1px);filter:brightness(1.13)}.ds-key:focus-visible{outline:2px solid var(--accent,#65e1bf);outline-offset:1px}.ds-key:active{transform:translateY(3px);box-shadow:0 1px 1px #0003}@media(prefers-reduced-motion:reduce){.ds-key{transition:none}}"
+    },
+    {
+      "name": "继续学习区域",
+      "kind": "card",
+      "refersTo": "resume",
+      "description": "显示回到课程时的学习位置。",
+      "html": "<section class=\"ds-resume\"><h2>在主键区移动光标</h2><p>第一章 · 认识新键盘</p></section>",
+      "css": ".ds-resume{background:var(--side,#191c22);color:var(--text,#eff1f6);padding:22px 25px;border:1px solid var(--line,#2c3038);border-radius:14px;font:14px var(--sans,\"Segoe UI\",\"Microsoft YaHei UI\",\"Microsoft YaHei\",sans-serif)}.ds-resume h2{margin:0;font-size:18.2px;font-weight:600}.ds-resume p{max-width:62ch;line-height:1.8;color:var(--dim,#b5bbc6);margin:9px 0 0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "键盘练习台",
+    "overview": "把练习文本和键盘放在同一条视线上。学习者先看清光标与待改的字，再沿着提示找到对应的键。章节与进度靠边排列，给操作留出完整的宽度。\n\n深色以石墨灰铺底，浅色以冷白铺底。键帽有清晰的侧边，按下时随手指动作下沉。编辑区保持平整，让光标、选区和纠错标记容易辨认。",
+    "keyCharacteristics": [
+      "字体区分说明与可编辑文本。",
+      "键帽保留实体键盘的行列错位和宽度比例。",
+      "手势提示和编辑结果各自可读。"
+    ],
+    "rules": [],
+    "dos": [
+      "Do 给光标保留 2px 宽度，用琥珀色下划线标出待改片段。",
+      "Do 在键盘旁保留按住、修饰键和目标键的文字图例。"
+    ],
+    "donts": [
+      "Don't 把建议手势的高亮当作已收到的实体按键。",
+      "Don't 为适应窄屏而让键盘的同一行按键换行。"
+    ]
+  }
+}
