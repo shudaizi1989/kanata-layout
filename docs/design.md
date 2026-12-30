@@ -16,9 +16,15 @@
 
 两版共用的 [`spacekey`](../layout/common.kbd) 用 `switch` 判断当前修饰键。只有左 Alt 生效时，`(macro spc)` 立即完成一次空格的按下和释放，左 Alt 仍由手指控制。这样缩短了空格保持按下的时间，同时保留默认的[按键状态同步](https://github.com/jtroo/kanata/blob/v1.13.0/docs/config.adoc#windows-only-windows-sync-keystates)和错误通知。代价是所有应用中的左 Alt + 空格长按都不再连发。
 
-**Windows 真机验证（2026-12-30）**　分别加载基础版和增强版后，按左 Alt + 空格均能正常呼出 uTools 搜索框，Kanata 未再显示上述通知。基础版试用的其他快捷键也正常。增强版本次只验证了呼出 uTools，选词、临时扩选等功能仍待日常使用验证。
+**重构前的 Windows 真机验证（2026-12-30）**　分别加载基础版和增强版后，按左 Alt + 空格均能正常呼出 uTools 搜索框，Kanata 未再显示上述通知。基础版试用的其他快捷键也正常。增强版在这一轮只验证了呼出 uTools。
 
 **离线回放**　两版共用 [10 条回放用例](../tests/cases.txt)，检查两种松键顺序、实体空格松开前的输出状态、长按与连续点按，以及额外按住 Ctrl、Shift 或 Win 时的行为。回放只检查按键事件，无法模拟 uTools 对全局快捷键的处理。
+
+## 模块化后的增强版实测
+
+2026-12-30，在 Windows 上使用 Kanata 1.13.0（WinIOv2），通过 [增强版入口](../experimental/plus.kbd) 加载了提交 `125ff4b` 中的公共模块和增强版模块。
+
+本次试用的快捷键均按预期工作。按左 Alt + 空格可以正常呼出 uTools 搜索框，Kanata 未再显示 `Clearing kanata states: Space` 通知。
 
 ## 为什么保留两个版本
 

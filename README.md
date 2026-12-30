@@ -11,7 +11,7 @@
 | 配置 | 用途 | 验证范围 |
 | --- | --- | --- |
 | [基础版](config/kanata.kbd) | 日常使用。保留原有导航、功能键和行尾换行 | Windows 已试用，111 组模拟 |
-| [增强版](experimental/plus.kbd) | 独立试验。增加选词、临时扩选和层内剪贴板操作 | 160 组模拟，[呼出 uTools](docs/design.md#utools-兼容性) 已通过 Windows 真机验证 |
+| [增强版](experimental/plus.kbd) | 独立试验。增加选词、临时扩选和层内剪贴板操作 | 160 组模拟，[快捷键和 uTools](docs/design.md#模块化后的增强版实测) 已通过 Windows 真机验证 |
 
 两个入口共用 `layout/` 目录。保留仓库的目录结构，每次只加载一个入口。详细键位和按键顺序见[键位指南](docs/keymap.md)。
 
