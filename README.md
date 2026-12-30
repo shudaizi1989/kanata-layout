@@ -11,7 +11,7 @@
 | 配置 | 用途 | 验证范围 |
 | --- | --- | --- |
 | [基础版](config/kanata.kbd) | 日常使用。保留原有导航、功能键和行尾换行 | Windows 已试用，111 组模拟 |
-| [增强版](experimental/plus.kbd) | 独立试验。增加选词、临时扩选和层内剪贴板操作 | 160 组模拟，待日常使用验证 |
+| [增强版](experimental/plus.kbd) | 独立试验。增加选词、临时扩选和层内剪贴板操作 | 160 组模拟，[呼出 uTools](docs/design.md#utools-兼容性) 已通过 Windows 真机验证 |
 
 两份配置各自完整，只加载一份。详细键位和按键顺序见[键位指南](docs/keymap.md)。
 
