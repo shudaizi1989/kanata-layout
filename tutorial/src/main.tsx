@@ -4,7 +4,7 @@ import {ArrowRight,BookOpen,ChartNoAxesColumn,Check,CheckCircle2,ChevronDown,Che
 import {Explore} from './Keyboard'
 import {Practice} from './Practice'
 import {syllabus,chapters,commonCount,type Profile} from './lessons'
-import {readSettings,storeKey,type Mode,type Progress} from './progress'
+import {readSettings,storeKey,summarizeProgress,type Mode,type Progress} from './progress'
 import layout from './layout.json'
 import './style.css'
 import './extra.css'
@@ -28,12 +28,10 @@ function App(){
   const {lessons,groups}=syllabus(profile), total=lessons.length, lesson=lessons[last]
   const plus=profile==='plus', version=plus?'增强版':'基础版'
   const [expanded,setExpanded]=useState(lesson.chapter)
-  const finished=(num:string)=>[0,1].every(r=>!!records[num+'/'+r])
-  const counts=groups.map((_,i)=>lessons.filter(l=>l.chapter===i&&finished(l.num)).length)
+  const {completed,totalTasks,totalMs,byLesson,byChapter:counts}=summarizeProgress(lessons,records)
+  const finished=(num:string)=>byLesson[num]===2
   const count=counts.reduce((a,b)=>a+b,0)
   const commonDone=counts.slice(0,4).reduce((a,b)=>a+b,0)
-  const trials=lessons.flatMap(l=>[records[l.num+'/0'],records[l.num+'/1']]).filter(Boolean)
-  const totalMs=trials.reduce((a,b)=>a+b.ms,0)
   const recommended=lessons.map((l,i)=>({l,i,r:records[l.num+'/1']})).filter(({r})=>r)
     .sort((x,y)=>(y.r.errors-y.r.solo)/y.r.attempts-(x.r.errors-x.r.solo)/x.r.attempts).slice(0,3)
   const review=()=>recommended.length>0&&<><h2>建议复习</h2>{recommended.map(({l,i,r})=>
@@ -110,11 +108,16 @@ function App(){
         {groups.map((_,i)=><div className={'chapter '+(expanded===i?'expanded':'')} key={i}>
           <button aria-expanded={expanded===i} onClick={()=>setExpanded(i===expanded?-1:i)}><span className="chNum">{pad(i+1)}</span>{chapters[i]}{i>=4&&<small>增强</small>}<ChevronDown/></button>
           {expanded===i&&lessons.map((l,n)=>l.chapter===i&&<button className="lesson" key={l.num} aria-current={page==='course'&&n===last?'step':undefined} onClick={()=>go(n)}>
-            <i>{finished(l.num)?<Check size={11}/>:null}</i>{l.short}</button>)}
+            <i>{finished(l.num)?<Check size={11}/>:null}</i>{l.short}
+            {byLesson[l.num]===1&&<small className="partial" aria-label="两题已完成一题">1/2</small>}</button>)}
         </div>)}
       </div>
-      <div className="progress"><div className="split">学习进度 <span>{count} / {total}</span></div>
-        <progress value={count} max={total}/><small>{saved?'进度保存在此浏览器':'浏览器禁止存储，本次进度仅临时保存'}</small>
+      <div className="progress">
+        <div className="split">练习进度 <span>{completed} / {totalTasks} 题</span></div>
+        <progress aria-label="已完成练习" aria-valuetext={completed+' / '+totalTasks+' 题'} value={completed} max={totalTasks}/>
+        <div className="split"><small>已学完 {count} / {total} 课</small>
+          {saved&&<small title="进度保存在此浏览器">本机保存</small>}</div>
+        {!saved&&<small className="saveError">浏览器禁止存储，本次进度仅临时保存</small>}
       </div>
     </aside>
     <main inert={drawer}>
@@ -135,14 +138,14 @@ function App(){
           <button className="icon desktop" title={wide?'退出专注':'专注模式'} aria-label={wide?'退出专注':'专注模式'} onClick={()=>setWide(!wide)}>{wide?<Minimize/>:<Maximize/>}</button>
         </div>
       </header>
-      {page==='course'?<Practice profile={profile} lastLesson={last===total-1} key={[profile,mode,last,round,reload].join('/')} index={last} round={round} real={mode==='live'} go={go} record={record}
+      {page==='course'?<Practice profile={profile} completed={completed} totalTasks={totalTasks} previouslyDone={!!records[lesson.num+'/'+round]} lastLesson={last===total-1} key={[profile,mode,last,round,reload].join('/')} index={last} round={round} real={mode==='live'} go={go} record={record}
         advance={()=>!round?go(last,1):last<total-1?go(last+1):navigate('stats')}/>:
       page==='explore'?<Explore key={profile} profile={profile} open={go}/>:
       page==='home'?<article className="other">
-        <h1>{count===total?'全部课程已完成':trials.length?'继续学习':plus?'学习增强键位':'从主键区开始'}</h1>
-        <p>Windows QWERTY · {version} · {modeName}模式　共 {groups.length} 章 {total} 课</p>
+        <h1>{count===total?'全部课程已完成':completed?'继续学习':plus?'学习增强键位':'从主键区开始'}</h1>
+        <p>Windows QWERTY · {version} · {modeName}模式　已完成 {completed} / {totalTasks} 题，学完 {count} / {total} 课</p>
         <div className="resume split wrap"><div><h2>{lessons[resume].num}　{lessons[resume].title}</h2><p>{lessons[resume].tip}</p></div>
-          <button className="primary" onClick={()=>go(resume,records[lessons[resume].num+'/0']?1:0)}>{count===total?'重新练习':trials.length?'继续学习':'开始学习'}<ArrowRight/></button>
+          <button className="primary" onClick={()=>go(resume,records[lessons[resume].num+'/0']?1:0)}>{count===total?'重新练习':completed?'继续学习':'开始学习'}<ArrowRight/></button>
         </div>
         {plus&&resume!==commonCount&&<button className="link plusJump" onClick={()=>go(commonCount)}>从 5.1 开始学增强键位 <ArrowRight size={16}/></button>}
         <h2>全部课程</h2>
@@ -151,7 +154,7 @@ function App(){
       </article>:
       <article className="other">
         <div className="split wrap"><h1>学习统计</h1><button className="primary" onClick={()=>go(last,round)}>继续练习<ArrowRight/></button></div>
-        <p>{version} · {modeName}模式下已完成 {count} / {total} 课，记录练习时长 {minutes(totalMs)}。跟练和独立题均完成才算学完一课。</p>
+        <p>{version} · {modeName}模式下已完成 {completed} / {totalTasks} 题，学完 {count} / {total} 课，用时 {minutes(totalMs)}。跟练和独立题均完成才算学完一课。</p>
         <p>只统计已完成的练习。独立完成指自测中没有查看提示、播放演示或借用辅助输入。</p>
         <div className="trackStats">
           <span>共用课程 <b>{commonDone} / {commonCount}</b></span>
@@ -173,7 +176,8 @@ function App(){
       <h3>实战 · 已启动 Kanata</h3><p>点击练习文字，用英文小写输入。网页根据系统输出判断光标、选区和文本，亮键代表建议手势。屏幕键盘也可辅助练习。</p>
       <h3>模拟 · 未启用改键</h3><p>已启用改键时，跨版本体验请直接点击屏幕键盘。未启用时可在练习框内按住 Tab 配合字母。按 Esc 退出输入。CapsLock 与右 Alt 推荐使用屏幕键盘，避免系统状态变化。</p>
       {plus&&<><h3>增强版练习</h3><p>在屏幕上点击 Tab，再点 D 或 F 可保持按住，再点一次松开。刚按下 Tab 就使用编辑键时，先松开编辑键。点 S 切换连续选择，松开 Tab 即关闭。实战仅能看到应用收到的输出。第七章的剪贴板仅供当前题使用，重置或离开即清空。</p></>}
-      <h3>学习进度</h3><p>每课有跟练和自测两题。可以跳过或重来。两版共享前四章进度，实战和模拟单独计数。分别记住上次的课和轮次，切换时重置当前题。关闭前请完成本题。更换浏览器、移动离线文件或清除站点数据可能影响记录。</p>
+      <h3>练习快捷键</h3><p>在练习区完成一题后，按 <kbd>Enter</kbd> 进入独立练习或下一课。最后一题完成后按它查看统计。按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 重练当前题。做题时 Enter 仍可换行。</p>
+      <h3>学习进度</h3><p>每完成一道新题，进度增加一题。跟练和独立题都完成才算学完一课。重练会计入次数，已完成的题数保持不变。两版共享前四章进度，实战和模拟单独计数。分别记住上次的课和轮次，切换时重置当前题。关闭前请完成本题。更换浏览器、移动离线文件或清除站点数据可能影响记录。</p>
       <small>Kanata Lab 2.0 · {version} · 配置 {plus?layout.plus.hash:layout.hash}</small>
     </div></dialog>
   </div>

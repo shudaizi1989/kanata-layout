@@ -211,3 +211,23 @@ dialog::backdrop{background:#080a10ae}
   .practice .coach{min-height:42px;padding-block:3px}
   .practice .writing{min-height:64px;padding-block:5px 1px}
 }
+
+/* Progress counts first completions. The coach shows shortcuts in the same place as step hints. */
+.progress .split:first-child span{color:var(--accent);font-weight:600}
+.progress progress{margin:10px 0}
+.progress .split small{font-size:.84rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.progress .saveError{display:block;margin-top:6px;color:var(--red)}
+.chapter button.lesson .partial{margin-left:auto;font:500 .8rem var(--mono);color:inherit}
+.status:has(.online),.editor.success .status{font-variant-numeric:tabular-nums}
+.editor.success .status>span:first-child{color:var(--accent)}
+.continueHint{display:inline-flex;align-items:center;gap:6px;color:var(--dim);white-space:nowrap}
+.continueHint kbd{color:var(--accent)}
+.retry kbd{font-size:.84rem;font-weight:500;color:var(--dim)}
+.casePreview:focus{outline:none}
+.casePreview:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+@media(max-width:600px){
+  .progress .split small{font-size:.82rem}
+  .coach .retry kbd{display:none}
+  .coach .retry{padding-inline:0}
+  .continueHint{gap:4px}
+}

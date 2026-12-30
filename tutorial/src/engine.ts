@@ -157,3 +157,12 @@ export function systemAction(key:string,ctrl:boolean,shift:boolean){
   if(k)return (shift?'+':'')+k
   return ({Tab:'indent',Delete:'delete',Backspace:'back',Enter:'enter'} as Record<string,string>)[key]??''
 }
+
+// Let the editor consume Enter (including Kanata's End + Enter) until the task is complete.
+type PracticeKey=Pick<KeyboardEvent,'key'|'ctrlKey'|'altKey'|'metaKey'|'shiftKey'|'repeat'>
+export function enterCommand(e:PracticeKey,done:boolean,ctrlHeld=false){
+  if(e.key!=='Enter'||e.altKey||e.metaKey||e.shiftKey)return
+  if(e.repeat)return 'ignore'
+  if(e.ctrlKey||ctrlHeld)return 'reset'
+  if(done)return 'advance'
+}

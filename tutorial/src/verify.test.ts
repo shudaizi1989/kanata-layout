@@ -1,8 +1,8 @@
 import {expect,test} from 'vitest'
 import layout from './layout.json'
-import {readSettings} from './progress'
+import {readSettings,summarizeProgress} from './progress'
 import {lessons,gesture,syllabus,commonCount} from './lessons'
-import {apply,chord,match,outputOf,navLayer,route,same,startDoc,systemAction} from './engine'
+import {enterCommand,apply,chord,match,outputOf,navLayer,route,same,startDoc,systemAction} from './engine'
 
 test('layout and every combination taught by the first four chapters',()=>{
   expect(layout.base).toEqual({caps:'LCtrl',tab:'Tab',ralt:'LCtrl LShift',bspc:'BSpace',spc:'Space'})
@@ -110,4 +110,41 @@ test('same result with a different route, and a fresh practice clipboard',()=>{
   expect(match(copy[1],copy[2])).toBe(false)
   expect(copy.at(-1)!.text).toBe('GoGo')
   expect(lessons.every(l=>l.rounds.every(t=>route(t)[0].clip===''))).toBe(true)
+})
+
+test.each([['basic',44],['plus',68]] as const)('%s counts distinct tasks and both rounds for a lesson', (profile,totalTasks)=>{
+  const course=syllabus(profile).lessons
+  const records=readSettings(()=>null).live.records
+  const progress=()=>summarizeProgress(course,records)
+  const entry={attempts:1,errors:0,solo:0,ms:100}
+  expect(progress()).toMatchObject({completed:0,totalTasks,totalMs:0})
+  records['1.1/0']=entry
+  expect(progress()).toMatchObject({completed:1,byLesson:{'1.1':1}})
+  expect(progress().byChapter[0]).toBe(0)
+  records['1.1/0']={...entry,attempts:2,ms:175}
+  expect(progress()).toMatchObject({completed:1,totalMs:175})
+  records['1.1/1']=entry
+  expect(progress()).toMatchObject({completed:2,byLesson:{'1.1':2}})
+  expect(progress().byChapter[0]).toBe(1)
+  records['5.1/1']=entry
+  expect(progress().completed).toBe(profile==='basic'?2:3)
+  for(const lesson of course){
+    for(const round of [0,1])records[lesson.num+'/'+round]=entry
+  }
+  expect(progress().completed).toBe(totalTasks)
+  expect(progress().byChapter.reduce((a,b)=>a+b)).toBe(course.length)
+})
+
+test('practice Enter only advances after success and never repeats into another task',()=>{
+  const key={key:'Enter',ctrlKey:false,metaKey:false,altKey:false,shiftKey:false,repeat:false}
+  expect(enterCommand(key,false)).toBeUndefined()
+  expect(enterCommand(key,true)).toBe('advance')
+  for(const done of [true,false]){
+    expect(enterCommand({...key,ctrlKey:true},done)).toBe('reset')
+    expect(enterCommand(key,done,true)).toBe('reset')
+    expect(enterCommand({...key,repeat:true},done)).toBe('ignore')
+    expect(enterCommand({...key,repeat:true,ctrlKey:true},done)).toBe('ignore')
+    expect(enterCommand({...key,key:'a'},done)).toBeUndefined()
+    for(const mod of ['metaKey','shiftKey','altKey'])expect(enterCommand({...key,[mod]:true},done)).toBeUndefined()
+  }
 })

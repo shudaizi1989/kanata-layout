@@ -2,26 +2,29 @@ import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import type {KeyboardEvent} from 'react'
 import {ArrowRight,CheckCircle2,ChevronLeft,ChevronRight,ChevronDown,ChevronUp,Eye,EyeOff,FileText,Keyboard as Board,Lightbulb,Pause,Play,RotateCcw,Square,Undo2} from 'lucide-react'
 import {lessons,gesture,type Profile} from './lessons'
-import {chord,navLayer,outputOf,modifiers,feedback,range,match,apply,route,same,systemAction,label,type Doc} from './engine'
+import {enterCommand,chord,navLayer,outputOf,modifiers,feedback,range,match,apply,route,same,systemAction,label,type Doc} from './engine'
 import {Keyboard,Combo} from './Keyboard'
 import layout from './layout.json'
 
 type Props={
   index:number, round:number, real:boolean, profile:Profile,lastLesson:boolean,
+  completed:number, totalTasks:number, previouslyDone:boolean,
   advance:()=>void, go:(index:number)=>void,
   record:(errors:number,helped:boolean,ms:number)=>void
 }
 type Frame={doc:Doc,step:number}
 const physical:Record<string,string>={Comma:',',Period:'.',Semicolon:';',Quote:"'",Equal:'=',Minus:'-',AltRight:'ralt',ShiftLeft:'lsft',ShiftRight:'rsft',ControlLeft:'lctl',ControlRight:'rctl',CapsLock:'caps',Tab:'tab',Space:'spc',Backspace:'bspc',Enter:'ret'}
 function code(e:KeyboardEvent){return physical[e.code]||e.code.replace(/^Key|^Digit/,'').toLowerCase()}
-export function Practice({index,round,real,profile,lastLesson,advance,go,record}:Props){
+export function Practice({index,round,real,profile,lastLesson,completed,totalTasks,previouslyDone,advance,go,record}:Props){
   const lesson=lessons[index], task=lesson.rounds[round], states=route(task), total=task.steps.length
   const plus=profile==='plus', editing=lesson.chapter===6
+  const nextLabel=!round?'独立练习':lastLesson?'查看统计':'下一课'
   const [frame,setFrame]=useState<Frame>({doc:states[0],step:0})
   const [msg,setMsg]=useState(''),[bad,setBad]=useState(false),[hint,setHint]=useState(!round)
   const [visible,setVisible]=useState(true),[held,setHeld]=useState<string[]>([]),[flash,setFlash]=useState<string[]>([])
   const [demo,setDemo]=useState(-1),[paused,setPaused]=useState(false),[slow,setSlow]=useState(false)
   const [focused,setFocused]=useState(false)
+  const casePreview=useRef<HTMLDivElement>(null)
   const editor=useRef<HTMLTextAreaElement>(null),mirror=useRef<HTMLDivElement>(null)
   const history=useRef<Frame[]>([]),errors=useRef(0),helped=useRef(false),marked=useRef(false)
   const clock=useRef(0),time=useRef(0),flashId=useRef(0),prefersIME=useRef(false)
@@ -33,10 +36,12 @@ export function Practice({index,round,real,profile,lastLesson,advance,go,record}
   const current=task.steps[Math.min(pos,total-1)], keys=gesture(current)
   const isCase=index===2, isTab=current==='indent'
   const reveal=inDemo||hint||isCase
-  const displayKeys=done&&!inDemo||!reveal||pos===total?[]:keys
+  const ready=done&&!inDemo
+  const retryHeld=held.length===1&&['lctl','rctl','caps'].includes(held[0])
+  const displayKeys=ready?[...held,'ret']:!reveal||pos===total?[]:keys
   const page=doc.text.split('\n').length>4
   const rows=page?5:Math.max(1,Math.min(4,doc.text.split('\n').length))
-  function focus(){editor.current?.focus({preventScroll:true})}
+  function focus(){(editor.current??casePreview.current)?.focus({preventScroll:true})}
   function stopClock(){
     if(clock.current)time.current+=performance.now()-clock.current
     clock.current=0
@@ -80,11 +85,11 @@ export function Practice({index,round,real,profile,lastLesson,advance,go,record}
   useEffect(()=>{
     if(!inDemo||paused)return
     const id=setTimeout(()=>{
-      if(demo>=total*2){setDemo(-1);setMsg('演示结束，轮到你了。');setBad(false);focus()}
+      if(demo>=total*2){setDemo(-1);if(!done)setMsg('演示结束，轮到你了。');setBad(false);focus()}
       else setDemo(demo+1)
     },(slow?1450:770)*(demo===total*2?1.4:1))
     return ()=>clearTimeout(id)
-  },[inDemo,demo,paused,slow,total])
+  },[inDemo,demo,paused,slow,total,done])
   useEffect(()=>{
     if(!focused||inDemo||done||hint||isCase)return
     const id=setTimeout(()=>{if(!bad)setMsg('想不起来时，可以点「提示」查看下一步。')},9000)
@@ -125,7 +130,7 @@ export function Practice({index,round,real,profile,lastLesson,advance,go,record}
       stopClock();marked.current=true;clearKeys();history.current=[]
       setFrame({doc:{...next,clip:'',undo:undefined},step})
       record(errors.current,helped.current,Math.round(time.current))
-      setMsg(assisted||helped.current?'已借助提示或辅助操作完成。':round?'独立练习完成。':'跟练完成，换一题试试。')
+      setMsg(previouslyDone?'重练完成':assisted||helped.current?'已辅助完成':round?'独立练习完成':'跟练完成')
       setBad(false)
       return
     }
@@ -155,8 +160,14 @@ export function Practice({index,round,real,profile,lastLesson,advance,go,record}
     return plus&&keys.includes('tab')&&['d','f','s'].includes(k)
   }
   function virtual(k:string){
-    if(done||inDemo)return
+    if(inDemo)return
     if(window.matchMedia('(pointer:fine)').matches)focus()
+    if(k==='ret'&&retryHeld){reset();return}
+    if(done){
+      if(k==='ret')advance()
+      else if(['lctl','rctl','caps'].includes(k))setHeld(h=>h.includes(k)?[]:[k])
+      return
+    }
     startClock()
     if((modifiers.includes(k)&&!(k==='tab'&&isTab))||localMod(k,held)){
       setHeld(h=>h.includes(k)?h.filter(x=>x!==k&&!(k==='tab'&&localMod(x,h))):[...h,k])
@@ -176,12 +187,20 @@ export function Practice({index,round,real,profile,lastLesson,advance,go,record}
     perform(tabFirst?'text:\t'+key:chord(['tab'],key,profile),[key])
     if(tabFirst)setMsg('先松开了 Tab，输入了制表符和普通字符。请撤销后先松开编辑键。')
   }
-  function down(e:KeyboardEvent<HTMLTextAreaElement>){
-    if(e.nativeEvent.isComposing||prefersIME.current)return
+  function down(e:KeyboardEvent<HTMLElement>){
+    if(e.nativeEvent.isComposing||e.nativeEvent.keyCode===229||prefersIME.current)return
     if(e.key==='Escape'){
       e.preventDefault();clearKeys();setDemo(-1);e.currentTarget.blur();return
     }
-    if(inDemo||done)return
+    if(inDemo)return
+    const command=enterCommand(e,done,retryHeld)
+    if(command){
+      e.preventDefault()
+      if(command==='reset')reset()
+      else if(command==='advance')advance()
+      return
+    }
+    if(done)return
     if(e.metaKey||e.altKey&&e.code!=='AltRight'&&!physicalHeld.current.has('ralt'))return
     const k=code(e)
     if(e.key==='Tab'&&(e.shiftKey||e.ctrlKey||e.altKey))return
@@ -276,11 +295,11 @@ export function Practice({index,round,real,profile,lastLesson,advance,go,record}
   const active=inDemo?snapshot:held
   const latch=active.includes('s')
   const showLatch=target.includes('s')
-  const layer=active.includes('tab')?navLayer(active):target.includes('tab')&&current!=='indent'?navLayer(target):target.length?'base':'raw'
+  const layer=ready?'raw':active.includes('tab')?navLayer(active):target.includes('tab')&&current!=='indent'?navLayer(target):target.length?'base':'raw'
   const switchOn=showLatch&&((inDemo||real&&!held.length)?shownStep===0:!latch)
   const stepCol=doc.text.slice(0,doc.head).split('\n')
   const isTyping=target.length===1&&['h','l'].includes(target[0])
-  const showHelp=inDemo?'观察亮起的键帽和文字变化。停止演示可回到刚才的位置。':isCase?'请点击屏幕键盘，修饰键点一次即可锁定。':real?plus?'实战需运行增强版。只想体验？选「模拟」并点屏幕键盘。':'在文本框内使用 Kanata，Esc 退出。':'在练习框内模拟按键，按 Esc 退出。'
+  const showHelp=inDemo?'观察亮起的键帽和文字变化。停止演示可回到刚才的位置。':done?'可以按实体键，也可以点击屏幕键盘上的 Enter。':isCase?'请点击屏幕键盘，修饰键点一次即可锁定。':real?plus?'实战需运行增强版。只想体验？选「模拟」并点屏幕键盘。':'在文本框内使用 Kanata，Esc 退出。':'在练习框内模拟按键，按 Esc 退出。'
   return <article className="practice">
     <div className="split titleline"><h1>{lesson.title}</h1>
       <div className="actions">
@@ -293,11 +312,11 @@ export function Practice({index,round,real,profile,lastLesson,advance,go,record}
         <div><FileText size={16}/><span>{task.goal}</span></div>
         <div className="actions">
           <button disabled={inDemo||done||!history.current.length} title="撤销一步" aria-label="撤销一步" className="icon" onClick={undo}><Undo2/></button>
-          <button className="icon" title="重置本题" aria-label="重置本题" onClick={reset}><RotateCcw/></button>
+          <button className="icon" title="重置本题（Ctrl + Enter）" aria-label="重置本题" aria-keyshortcuts="Control+Enter" onClick={reset}><RotateCcw/></button>
         </div>
       </div>
       <div className={'writing '+(rows>1?'multi ':'')+(focused&&!inDemo?'editing ':'')+(isCase?'case':'')} onClick={focus}>
-        {isCase?<div className="casePreview">{doc.caps?doc.text.toUpperCase():doc.text}<small>Caps Lock {doc.caps?'开':'关'}</small></div>:
+        {isCase?<div className="casePreview" ref={casePreview} tabIndex={0} onKeyDown={down}>{doc.caps?doc.text.toUpperCase():doc.text}<small>Caps Lock {doc.caps?'开':'关'}</small></div>:
         <div className="paper" style={{height:rows*1.6+'em'}}>
           <div aria-hidden="true" className="mirror" ref={mirror}>{output}{caret===doc.text.length&&<i/>}{'\u200b'}</div>
           <textarea aria-label="练习文本" spellCheck={false} autoComplete="off" autoCapitalize="off" wrap="off"
@@ -311,7 +330,7 @@ export function Practice({index,round,real,profile,lastLesson,advance,go,record}
             onFocus={()=>{setFocused(true);if(!inDemo&&!done)startClock()}} onBlur={()=>{setFocused(false);stopClock();clearKeys()}}/>
         </div>}
       </div>
-      <div className="split status"><span className={focused||inDemo?'online':''}><em/>{inDemo?'演示中':done?'已完成':isCase?'模拟大小写':focused?'正在练习':'点击文字开始'}</span>
+      <div className="split status"><span className={focused||inDemo?'online':''}><em/>{inDemo?'演示中':done?'已完成 '+completed+' / '+totalTasks+' 题':isCase?'模拟大小写':focused?'正在练习':'点击文字开始'}</span>
         {!isCase&&<span>行 {stepCol.length}　列 {stepCol.at(-1)!.length+1}{a!==b?'　已选 '+(b-a):''}</span>}</div>
       {editing&&<div className="clip" aria-live="polite">
         <span>练习剪贴板</span><code>{doc.clip||'空'}</code><span>{doc.clip.length} 字符 · 仅本题</span>
@@ -320,12 +339,14 @@ export function Practice({index,round,real,profile,lastLesson,advance,go,record}
     <div className="coach split">
       <div className={'note '+(bad&&!inDemo?'red':done&&!inDemo?'good':'')} aria-live="polite">
         {done&&!inDemo?<CheckCircle2/>:total>1?<small className="stepno">{Math.min(total,shownStep+1)} / {total}</small>:<Lightbulb/>}
-        {msg&&!inDemo?<span>{msg}</span>:reveal&&showLatch?<><span>按住</span><Combo keys={['tab']}/>
+        {ready?<><span>{msg}</span><span className="continueHint">按 <kbd>Enter</kbd> {retryHeld?'重练本题':!round?'进入独立练习':lastLesson?'查看统计':'进入下一课'}</span></>
+          :msg&&!inDemo?<span>{msg}</span>:reveal&&showLatch?<><span>按住</span><Combo keys={['tab']}/>
           {switchOn?<><span>点一下</span><Combo keys={['s']}/><span>再点</span></>:<span>保持选择，点按</span>}
           <Combo keys={target.slice(-1)}/></>:reveal&&target.length?<><span>{isTyping?'松开 Tab，输入':target.length>1?'按住':'点按'}</span>
           {target.length>1?<><Combo keys={target.slice(0,-1)}/><span>点按</span><Combo keys={target.slice(-1)}/></>:<Combo keys={target}/>}
           {task.steps[pos+1]===current&&task.steps[pos]===current&&<span>连续 {task.steps.slice(pos).findIndex(x=>x!==current)<0?total-pos:task.steps.slice(pos).findIndex(x=>x!==current)} 次</span>}</>:<span>{inDemo?'演示结束':'试着独立完成，或查看下一步提示。'}</span>}
       </div>
+      {done&&!inDemo&&<button className="quiet retry" onClick={reset} aria-label="重练本题"><RotateCcw/>重练 <kbd>Ctrl + Enter</kbd></button>}
       {!done&&!inDemo&&!isCase&&<button className="quiet" onClick={()=>{if(!hint||msg){setHint(true);helped.current=true;setMsg('');setBad(false);setVisible(true)}else setHint(false);focus()}}>{reveal&&!msg?<EyeOff/>:<Eye/>}{reveal&&!msg?'隐藏提示':'查看提示'}</button>}
     </div>
     <div className="split boardbar"><button className="quiet" disabled={isCase||inDemo} onClick={()=>setVisible(!visible)}><Board/>{visible?'屏幕键盘':'展开键盘'}{visible?<ChevronUp/>:<ChevronDown/>}</button>
@@ -338,7 +359,7 @@ export function Practice({index,round,real,profile,lastLesson,advance,go,record}
     <footer className="split">
       <button className="quiet" disabled={!index} onClick={()=>go(index-1)}><ChevronLeft/>上一课</button>
       <div className="stages"><span className={round?'completed':'current'}>跟随练习</span><ChevronRight size={15}/><span className={round?'current':''}>独立完成</span></div>
-      <button className={done?'primary':'outline'} disabled={inDemo} onClick={advance}>{!round?'独立练习':lastLesson?'查看统计':'下一课'}<ArrowRight/></button>
+      <button className={ready?'primary':'outline'} disabled={inDemo} aria-keyshortcuts={ready&&!retryHeld?'Enter':undefined} onClick={advance}>{nextLabel}<ArrowRight/></button>
     </footer>
   </article>
 }

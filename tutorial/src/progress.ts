@@ -36,3 +36,24 @@ export function readSettings(getItem:(key:string)=>string|null):Settings{
   return {profile:data?.profile==='plus'?'plus':'basic',mode:data?.mode==='demo'?'demo':'live',
     light:data?.light===true,live:progress('live'),demo:progress('demo')}
 }
+
+// Count distinct rounds in the active syllabus. Attempts and time accumulate on replays.
+export function summarizeProgress(course:typeof lessons,records:Progress['records']){
+  const byLesson:Record<string,number>={}
+  const byChapter:number[]=[]
+  let completed=0, totalTasks=0, totalMs=0
+  for(const {num,chapter,rounds} of course){
+    let done=0
+    totalTasks+=rounds.length
+    for(const i of rounds.keys()){
+      const entry=records[num+'/'+i]
+      if(!entry)continue
+      done++
+      totalMs+=entry.ms
+    }
+    completed+=done
+    byLesson[num]=done
+    byChapter[chapter]=(byChapter[chapter]??0)+Number(done===rounds.length)
+  }
+  return {completed,totalTasks,totalMs,byLesson,byChapter}
+}
