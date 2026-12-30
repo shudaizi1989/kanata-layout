@@ -20,7 +20,11 @@
          (tap-on-press a b e g q r t w y)
          (hold-on-press h j k l u i o p d f s n m , . spc 1 2 3 4 5 6 7 8 9 0 - =
                         caps lctl rctl lsft rsft ralt)) break)
-  spacekey (fork (fork spc (macro (unmod caps)) (lctl rctl)) spc (lsft rsft lalt ralt lmet rmet))
+  ;; 左 Alt 单独修饰空格时，点按一次并主动释放，避免呼出 uTools 时空格状态不同步。
+  ;; 仅 Ctrl + 空格切换大小写，其他组合保持原有按压时长。
+  spacekey (switch
+    ((and lalt (not lctl rctl lsft rsft ralt lmet rmet))) (macro spc) break
+    () (fork (fork spc (macro (unmod caps)) (lctl rctl)) spc (lsft rsft lalt ralt lmet rmet)) break)
   backkey (switch ((input real lsft)) (unmod del) break () bspc break)
   newline (macro (unmod end) 12 (unmod ret))
 )

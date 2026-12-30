@@ -14,9 +14,9 @@
 
 原先的 `spc` 会让输出的空格保持按下，直到松开实体空格键。[Kanata 同步按键状态时](https://github.com/jtroo/kanata/blob/v1.13.0/src/kanata/windows/llhook.rs#L193-L275)，如果内部仍记录着空格按下，但 Windows 查询结果显示未按下，Kanata 就会清理这条记录并报错。这条通知只能确认两边的状态不同，具体原因尚未确定。
 
-[基础版](../config/kanata.kbd) 的 `spacekey` 用 `switch` 判断当前修饰键。只有左 Alt 生效时，`(macro spc)` 立即完成一次空格的按下和释放，左 Alt 仍由手指控制。这样缩短了空格保持按下的时间，同时保留默认的[按键状态同步](https://github.com/jtroo/kanata/blob/v1.13.0/docs/config.adoc#windows-only-windows-sync-keystates)和错误通知。代价是所有应用中的左 Alt + 空格长按都不再连发。
+[基础版](../config/kanata.kbd) 和[增强版](../experimental/plus.kbd) 的 `spacekey` 都用 `switch` 判断当前修饰键。只有左 Alt 生效时，`(macro spc)` 立即完成一次空格的按下和释放，左 Alt 仍由手指控制。这样缩短了空格保持按下的时间，同时保留默认的[按键状态同步](https://github.com/jtroo/kanata/blob/v1.13.0/docs/config.adoc#windows-only-windows-sync-keystates)和错误通知。代价是所有应用中的左 Alt + 空格长按都不再连发。
 
-**验证范围**　Windows 真机试用时，uTools 搜索框正常打开，原通知未再出现，其他试用的快捷键正常。[离线回放](../tests/cases.txt)另行检查两种松键顺序、实体空格松开前的输出状态、长按与连续点按，以及额外按住 Ctrl、Shift 或 Win 时的行为。回放只检查按键事件，无法模拟 uTools 对全局快捷键的处理。增强版未改动。
+**验证范围**　基础版在 Windows 真机试用时，uTools 搜索框正常打开，原通知未再出现，其他试用的快捷键正常。两版共用 [10 条离线回放用例](../tests/cases.txt)，检查两种松键顺序、实体空格松开前的输出状态、长按与连续点按，以及额外按住 Ctrl、Shift 或 Win 时的行为。回放只检查按键事件，无法模拟 uTools 对全局快捷键的处理。增强版尚未在真机上验证这一场景。
 
 ## 为什么保留两个版本
 

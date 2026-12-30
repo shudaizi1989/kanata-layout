@@ -102,17 +102,17 @@ both | base | +rsft bspc -rsft | RShift+BSpace
 both | base | +lsft +bspc -lsft -bspc a | Delete A
 both | base | +tab +ralt +l -tab -l -ralt a | LCtrl+LShift+Right A
 both | base | a spc bspc | A Space BSpace
-basic | utools | +lalt spc -lalt | LAlt+Space
-basic | utools | +lalt +spc -spc -lalt a | LAlt+Space A
-basic | utools | +lalt +spc -lalt -spc a | LAlt+Space A
+both | utools | +lalt spc -lalt | LAlt+Space
+both | utools | +lalt +spc -spc -lalt a | LAlt+Space A
+both | utools | +lalt +spc -lalt -spc a | LAlt+Space A
 # Stop before physical Space is released. The macro must already have released its output.
-basic | utools | +lalt +spc 100ms -lalt | LAlt+Space
-basic | utools | +lalt +spc 500ms ~spc ~spc -spc -lalt | LAlt+Space
-basic | utools | +lalt spc spc -lalt | LAlt+Space LAlt+Space
-basic | repeat | +spc 500ms ~spc -spc | Space Space
-basic | repeat | +lctl +lalt +spc 500ms ~spc -spc -lalt -lctl | LCtrl+LAlt+Space LCtrl+LAlt+Space
-basic | repeat | +lalt +lsft +spc 500ms ~spc -spc -lsft -lalt | LShift+LAlt+Space LShift+LAlt+Space
-basic | repeat | +lmet +lalt +spc 500ms ~spc -spc -lalt -lmet | LAlt+LGui+Space LAlt+LGui+Space
+both | utools | +lalt +spc 100ms -lalt | LAlt+Space
+both | utools | +lalt +spc 500ms ~spc ~spc -spc -lalt | LAlt+Space
+both | utools | +lalt spc spc -lalt | LAlt+Space LAlt+Space
+both | repeat | +spc 500ms ~spc -spc | Space Space
+both | repeat | +lctl +lalt +spc 500ms ~spc -spc -lalt -lctl | LCtrl+LAlt+Space LCtrl+LAlt+Space
+both | repeat | +lalt +lsft +spc 500ms ~spc -spc -lsft -lalt | LShift+LAlt+Space LShift+LAlt+Space
+both | repeat | +lmet +lalt +spc 500ms ~spc -spc -lalt -lmet | LAlt+LGui+Space LAlt+LGui+Space
 plus | enhanced | +tab +d +h 410ms ~h -h -d -tab a | LShift+Left LShift+Left A
 plus | enhanced | +tab +f +h 410ms ~h -h -f -tab a | LCtrl+Left LCtrl+Left A
 plus | enhanced | +tab +d +f +h 410ms ~h -h -f -d -tab a | LCtrl+LShift+Left LCtrl+LShift+Left A
