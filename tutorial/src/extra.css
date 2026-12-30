@@ -232,7 +232,8 @@ dialog::backdrop{background:#080a10ae}
   .continueHint{gap:4px}
 }
 
-.safety .layers{display:flex}
+.safety .layers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 10px;margin:20px 0}
+.drillCount{font-variant-numeric:tabular-nums;color:var(--dim)}
 .safety .layers button{min-height:40px}
 .safety .layers button span{font-variant-numeric:tabular-nums;width:17px}
 .challenge{padding:clamp(16px,3vw,32px);margin-bottom:20px;border:1px solid var(--line);border-radius:14px;background:var(--side)}
@@ -243,7 +244,7 @@ dialog::backdrop{background:#080a10ae}
 .scale span:last-child{text-align:right}
 .stroke{display:grid;grid-template-columns:var(--gutter) 1fr;align-items:center;margin-top:14px;color:var(--accent)}
 .stroke:nth-child(2){color:var(--gold)}
-.stroke:nth-last-child(2):nth-child(3){color:var(--purple)}
+.stroke:nth-child(3):not(:last-child){color:var(--purple)}
 .stroke>div{height:32px;background:var(--paper);border-radius:5px;position:relative}
 .stroke>div:before{content:"";position:absolute;left:50%;height:100%;border-left:1px dashed var(--control)}
 .stroke i{position:absolute;top:4px;bottom:4px;border-radius:4px;background:currentColor;transform-origin:left}
@@ -251,6 +252,9 @@ dialog::backdrop{background:#080a10ae}
   .stroke i{animation:trace .34s cubic-bezier(.18,.8,.25,1)}
   @keyframes trace{from{transform:scaleX(0)}}
 }
+.stroke:nth-child(5){color:var(--gold)}
+.safety .challenge:has(.stroke:nth-child(6)) .stroke{margin-top:8px}
+.safety .challenge:has(.stroke:nth-child(6)) .timeline{margin:16px 0 22px}
 .answers{display:flex;gap:12px;flex-wrap:wrap}
 .answers button{flex:1;min-height:46px;font-size:1.04rem}
 .answers .right[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--tint)}
@@ -258,4 +262,4 @@ dialog::backdrop{background:#080a10ae}
 .explain{color:var(--dim);line-height:1.8}
 .explain b{display:flex;gap:7px;align-items:center;color:var(--text);margin:20px 0 4px}
 .explain svg{width:18px;color:var(--accent)}
-@media(max-width:560px){.timeline{--gutter:60px;margin:18px 0 24px}.answers{display:grid;gap:8px}.safety .layers{margin:18px 0 14px}.stroke{margin-top:10px}.safety .layers{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.timeline{--gutter:60px;margin:18px 0 24px}.answers{display:grid;gap:8px}.stroke{margin-top:10px}.safety .layers{margin:14px 0;grid-template-columns:1fr 1fr;gap:3px 6px}.safety .layers button{padding:6px 8px;min-height:36px}.answers button{white-space:normal;line-height:1.5}}

@@ -147,7 +147,8 @@ export function Explore({open,profile}:{profile:Profile,open:(i:number)=>void}){
   const lesson=plus?(plusLesson[active]??(active in layout.layers.lsft?plusLesson[layer]:undefined)??keyLesson[active]):keyLesson[active]
   const isFunction=nav[active]?.startsWith('F')
   const compare=isFunction?'两版都只输出 '+pretty(mappings(profile).lctl[active])+'，不附加修饰键。功能键可能触发浏览器操作，请只在屏幕上预览。'
-    :plus&&waitsForRelease(active)?'刚按 Tab 时，先松开 Tab 会保留普通输入。先松开 '+label(active)+' 可进入导航层。'+(isEdit(active)?'按住只执行一次。额外按住 Shift、Ctrl、Alt、Win 或 CapsLock 时会拦截这次编辑。':'')
+    :plus&&active==='spc'?'Tab 和空格通常会在行尾换行。刚用 V 粘贴过时，先松开 Tab，再按 Tab 和空格才能换行。':plus&&active==='v'?'保持 Tab，单独点 V 粘贴。若 V 和空格在进入导航层前重叠，会保留普通输入。粘贴后须重新按下 Tab 才能用空格换行。'
+    :plus&&waitsForRelease(active)?(isEdit(active)||'nm,.'.includes(active)?'刚按 Tab 时，先单独点一下 '+label(active)+' 确认操作。目标键和方向键重叠时优先保留普通输入。':'按住 Tab 和 '+label(active)+'，再按方向键会立即导航。要输入普通字母，先松开 Tab。')+(isEdit(active)?'按住只执行一次。额外按住 Shift、Ctrl、Alt、Win 或 CapsLock 时会拦截这次编辑。':'')
     :active in newKeys?'基础版没有此 Tab 组合。增强版支持'+newKeys[active]+'。':''
   return <article className="other explore">
     <div className="split wrap"><h1>键位探索</h1>

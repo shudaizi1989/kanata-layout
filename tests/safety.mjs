@@ -29,8 +29,8 @@ export function safetyCases() {
     add('early-release', `+tab +${key} 410ms`, result);
     add('one-shot', `+tab +${key} 500ms ~${key} ~${key} 1000ms ~${key} 500ms -${key} -tab`, result);
     add('retap', `+tab ${key} ${key} ${key} -tab`, [result,result,result].join(' '));
-    add('queued-nav', `+tab +${key} +h 410ms ~h -h -${key} -tab`, result+' Left Left');
-    add('queued-fn', `+tab +${key} 4 -${key} -tab`, result+' F4');
+    add('queued-nav', `+tab 350ms +${key} +h 410ms ~h -h -${key} -tab`, result+' Left Left');
+    add('queued-fn', `+tab 350ms +${key} 4 -${key} -tab`, result+' F4');
     add('clean-nav', `+tab h +${key} l -tab -${key} a`, 'Left '+result+' Right A');
   }
   for (const key of [...'dfsnm,.',...Object.keys(edits)]) {
@@ -49,5 +49,43 @@ export function safetyCases() {
     }
   }
   add('rapid-reentry','d:tab t:10 d:s t:20 d:h t:10 u:h t:2 u:tab t:1 d:tab t:2 d:l t:30 u:l t:20 u:tab t:10 u:s t:500','LShift+Left Right','plus',true);
+  // Three keys down before any release. D/F/S + direction stays intentional.
+  const arrows = {h:'Left',j:'Down',k:'Up',l:'Right',u:'PgUp',i:'Home',o:'End',p:'PgDown'};
+  const typed = key => plain[key] ?? (key === 'spc' ? 'Space' : key.toUpperCase());
+  const deferred = [...'dfsnm,.', ...Object.keys(edits)];
+  for (const a of deferred) {
+    for (const b of [...Object.keys(arrows),'spc',...'abegqrtwy',...deferred]) {
+      if (a === b) continue;
+      const shortcut = 'dfs'.includes(a) && (arrows[b] || b === 'spc');
+      const expected = shortcut ? (b === 'spc' ? 'End Enter' : (a==='f'?'LCtrl+':'LShift+')+arrows[b])
+        : 'Tab '+typed(a)+' '+typed(b);
+      add('triple', `+tab +${a} +${b} -tab -${a} -${b}`, expected);
+    }
+  }
+  const row = Object.fromEntries([...'1234567890-='].map(k=>[k,k==='-'?'Minus':k==='='?'Equal':'Kb'+k]));
+  const targets = {...row,...Object.fromEntries([...Object.keys(arrows),'spc'].map(k=>[k,typed(k)]))};
+  for (const key of Object.keys(edits)) {
+    for (const [last,name] of Object.entries(targets)) {
+      for (const order of [[key,last,'tab'],[last,key,'tab'],['tab',last,key],[key,'tab',last],[last,'tab',key],['tab',key,last]]) {
+        if (!(last in row) && order[0]==='tab' && order[1]===key) continue; // covered by triple
+        add('interrupted', `+tab +${key} +${last} -${order.join(' -')}`, 'Tab '+typed(key)+' '+name);
+      }
+    }
+    for (const mod of modifiers) {
+      add('edit-before-mod', `+tab +${key} +${mod} -${key} -${mod} -tab a`, 'Tab '+typed(key)+' A');
+    }
+  }
+  for (const ms of [1,3,5,7,10,20,50,100]) {
+    add('rapid-unlock', `d:tab t:30 d:v t:30 u:v t:1 u:tab t:${ms} d:tab t:2 d:spc t:30 u:spc t:10 u:tab t:500`,
+      'LCtrl+V End Enter','plus',true);
+    add('rapid-move', `d:tab t:30 d:v t:30 u:v t:${ms} d:h t:1 u:h t:1 d:spc t:20 u:spc t:10 u:tab t:500`,
+      'LCtrl+V Left','plus',true);
+  }
+  for (const ms of [1,5,10,20,30,50,80,100,150,200,239,240,241,250,299,300,301,350,500,1000]) {
+    add('roll-time', `d:tab t:60 d:v t:${ms} d:spc t:15 u:tab t:25 u:v t:25 u:spc t:500`,
+      ms<=240?'Tab V Space':'LCtrl+V','plus',true);
+    add('paste-time', `d:tab t:60 d:v t:45 u:v t:${ms} d:spc t:20 u:spc t:30 u:tab t:500`,
+      'LCtrl+V','plus',true);
+  }
   return cases;
 }

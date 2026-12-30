@@ -52,6 +52,33 @@ function keydowns(trace) {
   return presses.join(' ') || 'none';
 }
 
+// Simulator event times relative to the last deciding physical event, in ms.
+// Baselines from a001181. Detect accidental extra waiting as well as missing output.
+function checkLatency(config) {
+  const probes = [
+    ['H',      'd:tab t:60 d:h t:45 u:h t:20 u:tab',                 'Left',  60, 6],
+    ['DH',     'd:tab t:30 d:d t:30 d:h t:45 u:h t:20 u:d t:20 u:tab', 'Left',60, 7],
+    ['DFH',    'd:tab t:20 d:d t:20 d:f t:20 d:h t:45 u:h t:20 u:d t:20 u:f t:20 u:tab','Left',60,8],
+    ['Space',  'd:tab t:60 d:spc t:45 u:spc t:20 u:tab',             'Enter', 60,20],
+    ['V up',   'd:tab t:60 d:v t:45 u:v t:20 u:tab',                 'V',    105, 8],
+    ['nav+V',  'd:tab t:60 d:h t:40 u:h t:40 d:v t:45 u:v t:20 u:tab','V', 140, 2],
+    ['nav+X',  'd:tab t:60 d:h t:40 u:h t:40 d:x t:45 u:x t:20 u:tab','X', 140, 2],
+  ];
+  const times = probes.map(([name,input,key,start,baseline])=>{
+    let elapsed = 0;
+    for (const line of engine.simulate(config,input+' t:500').split('\n')) {
+      if (line.startsWith('t:')) elapsed += parseInt(line.slice(2),10);
+      if (line.includes('(press)') && line.trimEnd().endsWith(' '+key)) {
+        const ms = elapsed-start;
+        assert(ms>=0 && ms<=baseline+5, name+' latency: '+ms+' ms');
+        return name+'='+ms;
+      }
+    }
+    assert.fail(name+' missing '+key);
+  });
+  console.log('Simulated delay (ms): '+times.join(', '));
+}
+
 const allCases = [...cases, ...safetyCases()];
 for (const name of Object.keys(profiles)) {
   const config = readLayout(name);
@@ -71,4 +98,5 @@ for (const name of Object.keys(profiles)) {
     }
   }
   console.log(name, passed + '/' + tests.length);
+  if (name === 'plus') checkLatency(config);
 }

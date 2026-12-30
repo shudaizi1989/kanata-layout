@@ -174,7 +174,7 @@ plus | rollover | +tab +s h -s l -tab +tab l -tab | LShift+Left LShift+Right Rig
 plus | rollover | +tab +d n m -d -tab | LCtrl+LShift+Left LCtrl+LShift+Right
 plus | rollover | +tab +f +h -tab -h -f a | LCtrl+Left A
 plus | rollover | +tab +d +f +l -tab -f -d -l a | LCtrl+LShift+Right A
-plus | rollover | +tab +v h -v -tab | LCtrl+V Left
+plus | rollover | +tab +v h -v -tab | Tab V H
 plus | rollover | +tab +v +a -tab -v -a | Tab V A
 # The first Delete must never turn into Shift+Delete. Editing is edge-triggered.
 plus | guard | +tab +lsft ' -lsft -tab a | A
@@ -195,10 +195,10 @@ plus | guard | +tab s n c o spc v -tab a | LCtrl+LShift+Left LCtrl+C LShift+End 
 plus | rollover | +tab s +s h -s l -tab | Left Right
 plus | rollover | +tab +s +n -n -s -tab | LCtrl+LShift+Left
 plus | rollover | +tab +s +l -tab -s -l +tab h -tab | LShift+Right Left
-plus | rollover | +tab +v +x -x -v -tab | LCtrl+V LCtrl+X
-plus | rollover | +tab +v +lsft -v -lsft -tab | LCtrl+V
-plus | rollover | +tab +x +h -tab -h -x | LCtrl+X Left
-plus | rollover | +tab +v +n -n -v -tab | LCtrl+V LCtrl+Left
+plus | rollover | +tab +v +x -x -v -tab | Tab V X
+plus | rollover | +tab +v +lsft -v -lsft -tab | Tab V
+plus | rollover | +tab +x +h -tab -h -x | Tab X H
+plus | rollover | +tab +v +n -n -v -tab | Tab V N
 
 both | repeat | +bspc 400ms ~bspc -bspc | BSpace BSpace
 both | repeat | +del 400ms ~del -del | Delete Delete
@@ -209,3 +209,39 @@ plus | reset | +tab +d h -tab +tab l -tab -d a | LShift+Left Right A
 plus | reset | +tab +f h -tab +tab l -tab -f a | LCtrl+Left Right A
 plus | guard | +tab s +h ' -h -tab a | LShift+Left Delete A
 plus | guard | +tab +lctl +4 ' -4 -lctl -tab a | F4 A
+
+# A first edit interrupted before confirmation must preserve the whole input.
+plus | typing | +tab +v +spc -tab -v -spc | Tab V Space
+plus | typing | +tab +x +i -tab -x -i | Tab X I
+plus | typing | +tab +v +d +spc -tab -v -d -spc | Tab V D Space
+plus | typing | +tab +d +v +spc -tab -d -v -spc | Tab D V Space
+plus | typing | +tab +n +i -tab -n -i | Tab N I
+plus | typing | +tab +, +o -tab -, -o | Tab Comma O
+plus | typing | +tab +v +h -v -h l -tab | Tab V H L
+plus | typing | +tab +v +h -tab -v -h +tab l -tab | Tab V H Right
+plus | typing | +tab +x +z +n +i -tab -x -z -n -i | Tab X Z N I
+# Navigation is already intentional. Preserve its fast path and repeat behavior.
+plus | active | +tab v h -tab | LCtrl+V Left
+plus | active | +tab h +v +x -x -v -tab | Left LCtrl+V LCtrl+X
+plus | active | +tab h +v +n -n -v -tab | Left LCtrl+V LCtrl+Left
+plus | active | +tab , c o v -tab | LCtrl+LShift+Left LCtrl+C End LCtrl+V
+plus | active | +tab . x z -tab | LCtrl+LShift+Right LCtrl+X LCtrl+Z
+plus | active | +tab +d i -d -tab +tab +f o -f -tab | LShift+Home LCtrl+End
+# Only a successful mapped paste disarms automatic End+Enter until Tab is released.
+plus | paste | +tab v spc -tab | LCtrl+V
+plus | paste | +tab v +spc 410ms ~spc -spc spc -tab a | LCtrl+V A
+plus | paste | +tab v h s l c spc -tab | LCtrl+V Left LShift+Right LCtrl+C
+plus | paste | +tab v v spc -tab +tab spc -tab | LCtrl+V LCtrl+V End Enter
+plus | paste | +tab v -tab spc ret +tab spc -tab | LCtrl+V Space Enter End Enter
+plus | paste | +tab v ret spc -tab | LCtrl+V Enter
+plus | paste | +tab +lsft v -lsft spc -tab | End Enter
+plus | paste | +tab c o spc -tab | LCtrl+C End End Enter
+plus | paste | +tab 350ms +v +spc -v -tab -spc | LCtrl+V
+plus | paste | +tab +v 350ms spc -tab -v +tab spc -tab | LCtrl+V End Enter
+plus | paste | +tab v spc -tab +lalt spc -lalt a | LCtrl+V LAlt+Space A
+plus | paste | +tab +v +spc -v -spc -tab +tab spc -tab | Tab V Space End Enter
+plus | select-edit | +tab +, +c -, -c o v -tab | LCtrl+LShift+Left LCtrl+C End LCtrl+V
+plus | select-edit | +tab +. +x -x -. z -tab | LCtrl+LShift+Right LCtrl+X LCtrl+Z
+plus | select-edit | +tab +, +x +spc -tab -, -x -spc | Tab Comma X Space
+plus | paste | +tab +v +spc 350ms ~spc -v -tab -spc a | Tab V Space Space A
+plus | paste | +tab h +v +spc -tab -v -spc | Left LCtrl+V

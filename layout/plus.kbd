@@ -1,11 +1,38 @@
 ;; S 切换一个内部标记。退出 Tab 层时清除，选区保留给应用。
-(defvirtualkeys selecting nop0)
-;; D/F/S、N/M、逗号、句号和六个编辑键不在两张表中。Tab 判定期间，
-;; 先松 Tab 保留普通输入，先松目标键或按下明确的导航键则进入导航层。
+(defvirtualkeys selecting nop0 clear-paste (release-key nop5))
+;; 在进入导航层的瞬间检查尚未输出的按键。历史第 1 位是最近的按下事件。
+;; 已在队列中的编辑键或按词键不应被后来的方向、空格、数字等追认为命令。
+;; 只补发一次 Tab，让原始按键按顺序继续走基础层，避免宏重打字符。
+(deftemplate pending-key (pos)
+  (or (input-history real z $pos) (input-history real x $pos)
+      (input-history real c $pos) (input-history real v $pos)
+      (input-history real ; $pos) (input-history real ' $pos)
+      (input-history real n $pos) (input-history real m $pos)
+      (input-history real , $pos) (input-history real . $pos)))
+
+(defalias
+  enter-nav (multi
+    (release-key nop0) (release-key nop5)
+    (release-key nop1) (release-key nop2) (release-key nop3) (release-key nop4)
+    (layer-while-held nav)
+    (on-release release-vkey selecting) (on-release tap-vkey clear-paste))
+  ;; D、F、S 仍可连续叠加。从最近的键向前看，遇到本次 Tab 就停止。
+  decide-nav (switch
+    ((input-history real tab 1) (input-history real tab 2)) @enter-nav break
+    ;; 快速选词后复制或剪切允许两键交叠。Tab 先松仍由外层判为打字。
+    ((and (input-history real tab 3)
+          (or (input-history real , 2) (input-history real . 2))
+          (or (input-history real c 1) (input-history real x 1)))) @enter-nav break
+    ((t! pending-key 2)) (macro tab) break
+    ((input-history real tab 3)) @enter-nav break
+    ((t! pending-key 3)) (macro tab) break
+    ((input-history real tab 4)) @enter-nav break
+    ((t! pending-key 4)) (macro tab) break
+    ((input-history real tab 5)) @enter-nav break
+    () (macro tab) break))
+
 (t! setup-base
-  ;; 重新进入前清除上次尚未松开的 D/F/S 标记，避免跨层带入修饰。
-  (multi (release-key nop1) (release-key nop2) (release-key nop3) (release-key nop4)
-         (layer-while-held nav) (on-release release-vkey selecting))
+  @decide-nav
   (tap-on-press a b e g q r t w y)
   (hold-on-press h j k l u i o p spc 1 2 3 4 5 6 7 8 9 0 - =
                  caps lctl rctl lsft rsft ralt)
@@ -26,14 +53,14 @@
 ;; 检查真实修饰键与当前输出（包括 CapsLock / 右 Alt 的映射）。
 ;; D、F、S 使用的内部标记不参与判断。冲突时整次拦截，不传递原字符。
 ;; 普通宏只运行一次。让后续事件等最多 8 ms，给宏留出释放 Ctrl 的时间。
-;; 两个 XX 均无输出，不能简化掉，否则同批判定的 V、H 会输出 Ctrl+Left。
+;; 两个 XX 均无输出。已进入导航层时，短暂等待可防止 Ctrl 串入后续方向键。
 (deftemplate edit-once (action)
   (switch
     ((or lsft rsft lctl rctl lalt ralt lmet rmet
          (input real lsft) (input real rsft) (input real lctl) (input real rctl)
          (input real lalt) (input real ralt) (input real lmet) (input real rmet)
          (input real caps))) XX break
-    () (multi (macro $action) (tap-hold 0 8 XX XX)) break))
+    () (multi $action (tap-hold 0 8 XX XX)) break))
 
 (deflayermap (nav)
   h (t! move left C-left S-left C-S-left)
@@ -51,10 +78,13 @@
   n (switch ($extending) C-S-left break () C-left break)
   m (switch ($extending) C-S-rght break () C-rght break)
   , C-S-left    . C-S-rght
-  z (t! edit-once C-z)   x (t! edit-once C-x)
-  c (t! edit-once C-c)   v (t! edit-once C-v)
-  ; (t! edit-once (unmod bspc))    ' (t! edit-once (unmod del))
-  spc @newline
+  z (t! edit-once (macro (unmod lctl z)))   x (t! edit-once (macro (unmod lctl x)))
+  c (t! edit-once (macro (unmod lctl c)))
+  ;; 粘贴宏先按下内部标记，避免虚拟键事件排在紧跟的空格之后。
+  v (t! edit-once (multi (release-key nop5) (macro d:nop5 (unmod lctl v))))
+  ; (t! edit-once (macro (unmod bspc)))    ' (t! edit-once (macro (unmod del)))
+  ;; 本次按住 Tab 期间，一旦粘贴过就禁用自动 End + Enter。
+  spc (switch (nop5) XX break () @newline break)
   ;; 功能键与基础版一致，隔离包括长按过程中加入的修饰键。
   1 (unmod f1)    2 (unmod f2)    3 (unmod f3)    4 (unmod f4)
   5 (unmod f5)    6 (unmod f6)    7 (unmod f7)    8 (unmod f8)

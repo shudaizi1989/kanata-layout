@@ -124,7 +124,7 @@ export const groups = [
     task('aBCD|ef','向左选中 BCD。','sh sh sh','BCD'))
  ],
  [
-  lesson('复制并粘贴','复制与粘贴','用 Tab 加逗号选词，C 复制，O 跳到行尾，V 粘贴。练习剪贴板只在本题内有效。',
+  lesson('复制并粘贴','复制与粘贴','按住 Tab，依次点逗号选词、C 复制、O 到行尾、V 粘贴。粘贴后要自动换行，先松开 Tab。',
     task('Go|','复制 Go 并在末尾粘贴，得到 GoGo。','pickLeft copy o paste','Go'),
     task('ha|','用复制粘贴把 ha 变成 haha。','pickLeft copy o paste','ha')),
   lesson('剪切并撤销','剪切与撤销','Tab 加 X 剪切选区，Tab 加 Z 撤销最近的文本编辑。长按只执行一次。请先松开 Ctrl、Shift 等修饰键。',

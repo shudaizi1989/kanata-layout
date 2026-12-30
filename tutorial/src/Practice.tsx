@@ -2,7 +2,7 @@ import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import type {KeyboardEvent} from 'react'
 import {ArrowRight,CheckCircle2,ChevronLeft,ChevronRight,ChevronDown,ChevronUp,Eye,EyeOff,FileText,Keyboard as Board,Lightbulb,Pause,Play,RotateCcw,Square,Undo2} from 'lucide-react'
 import {lessons,gesture,type Profile} from './lessons'
-import {enterCommand,chord,isEdit,waitsForRelease,navLayer,outputOf,modifiers,feedback,range,match,apply,route,same,systemAction,label,type Doc} from './engine'
+import {enterCommand,chord,isEdit,isTypingRoll,waitsForRelease,navLayer,outputOf,modifiers,feedback,range,match,apply,route,same,systemAction,label,type Doc} from './engine'
 import {Keyboard,Combo} from './Keyboard'
 import layout from './layout.json'
 
@@ -33,6 +33,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
   const clock=useRef(0),time=useRef(0),flashId=useRef(0),prefersIME=useRef(false)
   const physicalHeld=useRef(new Set<string>()),tabTime=useRef(0),tabUsed=useRef(false)
   const pending=useRef<{keys:string[],timer:number}|null>(null)
+  const pasted=useRef(false)
   const noRepeat=useRef(new Set<string>())
   const inDemo=demo>=0, done=frame.step===total
   const pos=inDemo?Math.min(total,Math.floor((demo+1)/2)):frame.step
@@ -56,6 +57,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
   }
   function clearKeys(){
     cancelPending()
+    pasted.current=false
     clearTimeout(flashId.current);physicalHeld.current.clear();noRepeat.current.clear(); setHeld([]);setFlash([]);tabTime.current=0;tabUsed.current=false
   }
   function startClock(){if(!clock.current&&!document.hidden)clock.current=performance.now()}
@@ -148,6 +150,10 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
   }
   function perform(action:string,pressed:string[],assisted=false){
     if(done||inDemo)return
+    if(action==='pasteGuard'){
+      setBad(false);setMsg('已保护本次粘贴。请松开 Tab，再按 Tab 和空格换行。');return
+    }
+    if(plus&&action==='paste'&&pressed.includes('v'))pasted.current=true
     if(action==='blocked'){error('已拦截编辑。请松开额外的修饰键，重新按一次编辑键。');return}
     const frame=latest.current
     if(!editing&&['copy','cut','paste','undoCut'].includes(action)){
@@ -177,10 +183,11 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
     }
     startClock()
     if((modifiers.includes(k)&&!(k==='tab'&&isTab))||localMod(k,held)||(plus&&held.includes('tab')&&['lalt','win','win2'].includes(k))){
+      if(k==='tab')pasted.current=false
       setHeld(h=>h.includes(k)?h.filter(x=>x!==k&&!(k==='tab'&&localMod(x,h))):[...h,k])
       setMsg('');setBad(false);return
     }
-    const action=chord(held,k,profile)
+    const action=chord(held,k,profile,pasted.current)
     const following=task.steps[pos+1]
     const sustain=action===current && following && held.includes('tab') && gesture(following).includes('tab')
     if(!held.includes('s'))setHeld(sustain?held.filter(mod=>gesture(following).includes(mod)):[])
@@ -197,9 +204,11 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
     if(!pending.current)return
     const {keys}=pending.current
     cancelPending()
-    if(tabFirst){
-      perform('text:\t'+keys.join(''),keys)
-      setMsg('已保留 Tab 和普通字符。要使用导航层，请先松开目标键。')
+    if(tabFirst||isTypingRoll(keys)){
+      physicalHeld.current.delete('tab');tabTime.current=0;pasted.current=false
+      setHeld([...physicalHeld.current])
+      perform('text:\t'+keys.map(k=>k==='spc'?' ':k).join(''),keys)
+      setMsg('已保留 Tab 和普通字符。要使用快捷键，请按住 Tab，先点一下目标键。')
       return
     }
     for(const k of keys){
@@ -207,7 +216,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
       if(localMod(k,[...physicalHeld.current]))localPress(k)
       else{
         if(isEdit(k))noRepeat.current.add(k)
-        perform(chord([...physicalHeld.current],k,profile),[k])
+        perform(chord([...physicalHeld.current],k,profile,pasted.current),[k])
       }
     }
   }
@@ -234,6 +243,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
       if(!e.repeat)perform('blocked',[])
       return
     }
+    if(inPlusTab&&pending.current&&['lalt','win','win2'].includes(k))resolvePending(true)
     if(e.metaKey||e.altKey&&e.code!=='AltRight'&&!physicalHeld.current.has('ralt'))return
     if(e.key==='Tab'&&(e.shiftKey||e.ctrlKey||e.altKey))return
     if(real&&e.key==='Tab'&&!isTab)return
@@ -249,21 +259,23 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
         pending.current.keys.push(k)
         return
       }
-      if(deciding&&layout.plus.tapKeys.includes(k)){
-        e.preventDefault()
+      if(deciding&&(layout.plus.tapKeys.includes(k)||(pending.current&&isTypingRoll([...pending.current.keys,k])))){
+        const literal=k.length===1||k==='spc'
         if(pending.current){
-          pending.current.keys.push(k)
+          if(literal)pending.current.keys.push(k)
           resolvePending(true)
-        }else perform('text:\t'+k,['tab',k])
-        physicalHeld.current.delete('tab');tabTime.current=0
-        setHeld([...physicalHeld.current])
-        return
+        }else{
+          perform('text:\t'+k,['tab',k])
+          physicalHeld.current.delete('tab');tabTime.current=0
+          setHeld([...physicalHeld.current])
+        }
+        if(literal){e.preventDefault();return}
       }
       resolvePending()
       if(marked.current){e.preventDefault();return}
       if(isEdit(k)){
         e.preventDefault();noRepeat.current.add(k);tabUsed.current=true
-        if(!e.repeat)perform(chord([...physicalHeld.current],k,profile),[k])
+        if(!e.repeat)perform(chord([...physicalHeld.current],k,profile,pasted.current),[k])
         return
       }
     }
@@ -284,7 +296,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
       e.preventDefault()
       if(e.repeat)return
       physicalHeld.current.add(k);setHeld([...physicalHeld.current])
-      if(k==='tab'){tabUsed.current=plus&&physicalHeld.current.size>1;tabTime.current=performance.now()}
+      if(k==='tab'){pasted.current=false;tabUsed.current=plus&&physicalHeld.current.size>1;tabTime.current=performance.now()}
       else if(tabTime.current)tabUsed.current=true
       return
     }
@@ -292,7 +304,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
     if(!real&&physicalHeld.current.size){
       const mods=[...physicalHeld.current]
       if(tabTime.current)tabUsed.current=true
-      action=chord(mods,k,profile)
+      action=chord(mods,k,profile,pasted.current)
     }else{
       if(held.length&&(!real||!e.ctrlKey)&&!modifiers.includes(k)){
         e.preventDefault();virtual(k);return
@@ -318,6 +330,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
     if(k==='tab')for(const name of ['s','d','f'])physicalHeld.current.delete(name)
     setHeld([...physicalHeld.current])
     if(k==='tab'){
+      pasted.current=false
       if(tabTime.current&&!tabUsed.current&&performance.now()-tabTime.current<layout.holdMs)perform('indent',['tab'])
       tabTime.current=0
     }

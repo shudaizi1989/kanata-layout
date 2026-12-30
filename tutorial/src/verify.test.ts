@@ -2,7 +2,7 @@ import {expect,test} from 'vitest'
 import layout from './layout.json'
 import {readSettings,summarizeProgress} from './progress'
 import {lessons,gesture,syllabus,commonCount} from './lessons'
-import {isEdit,waitsForRelease,enterCommand,apply,chord,match,outputOf,navLayer,route,same,startDoc,systemAction} from './engine'
+import {isTypingRoll,isEdit,waitsForRelease,enterCommand,apply,chord,match,outputOf,navLayer,route,same,startDoc,systemAction} from './engine'
 
 test('layout and every combination taught by the first four chapters',()=>{
   expect(layout.base).toEqual({caps:'LCtrl',tab:'Tab',ralt:'LCtrl LShift',bspc:'BSpace',spc:'Space'})
@@ -81,6 +81,22 @@ test('plus preserves release order and guards edits independently from D, F and 
     for(const mod of ['d','s','f'])expect(chord(['tab',mod],k,'plus')).toBe(chord(['tab'],k,'plus'))
   }
   for(const k of [...'hjkluiop1234567890-=','bspc'])expect(waitsForRelease(k)).toBe(false)
+})
+test('initial overlaps, intentional navigation and paste protection match the replay',()=>{
+  expect([...layout.plus.rollKeys].sort()).toEqual([..."nm,.zxcv;'"].sort())
+  for(const key of layout.plus.rollKeys){
+    expect(isTypingRoll([key])).toBe(false)
+    for(const last of [...'hjkluiop1234567890-=','spc','lsft','ralt'])expect(isTypingRoll([key,last])).toBe(true)
+  }
+  for(const keys of ['dh','fi','sh','dfh','sfl',',c','.x'])expect(isTypingRoll([...keys])).toBe(false)
+  expect(isTypingRoll(['d','v','spc'])).toBe(true)
+  expect(isTypingRoll([',','x','spc'])).toBe(true)
+  expect(chord(['tab'],'spc','plus',true)).toBe('pasteGuard')
+  expect(chord(['tab','s'],'spc','plus',true)).toBe('pasteGuard')
+  expect(chord(['tab'],'spc','plus')).toBe('breakLine')
+  expect(chord(['tab'],'spc','basic',true)).toBe('breakLine')
+  expect(chord([],'spc','plus',true)).toBe('text: ')
+  expect(chord(['tab'],'ret','plus',true)).toBe('enter')
 })
 test('the clipboard and undo stack belong to one document',()=>{
   const start=startDoc('Go|')

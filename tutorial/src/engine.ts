@@ -121,10 +121,17 @@ export function navLayer(held:string[]){
 }
 export const isEdit=(k:string)=>layout.plus.singleEdits.includes(k)
 export const waitsForRelease=(k:string)=>layout.plus.deferred.includes(k)
-export function chord(held:string[],key:string,profile:Profile='basic'){
+// Resolve only while the initial Tab is undecided. Keep D/F/S chains and
+// overlapping word-selection + copy/cut, just like the layout's entry switch.
+export function isTypingRoll(keys:string[]){
+  if(keys.length===2&&[',','.'].includes(keys[0])&&['c','x'].includes(keys[1]))return false
+  return keys.length>4||keys.slice(0,-1).some(k=>layout.plus.rollKeys.includes(k))
+}
+export function chord(held:string[],key:string,profile:Profile='basic',pasted=false){
   const shift=held.includes('lsft')||held.includes('rsft')||held.includes('ralt')
   const ctrl=held.some(k=>['caps','lctl','rctl','ralt'].includes(k))
   if(profile==='plus'&&held.includes('tab')){
+    if(pasted&&key==='spc')return 'pasteGuard'
     if(isEdit(key)&&(shift||ctrl||held.some(k=>['lalt','win','win2','lmet','rmet'].includes(k))))return 'blocked'
     const state=navLayer(held)
     if(['d','f','df','s','sf'].includes(state)&&'hjkluiopnm'.includes(key)&&key.length===1)return state+key

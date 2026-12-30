@@ -31,6 +31,30 @@ const drills:Exercise[]=[
     duration:800,spans:[['tab',0,350],['tab',460,740],['s',60,140],['l',210,290],['l',540,620]],
     options:['输出普通右方向键','继续向右扩选'],answer:0,
     why:'松开 Tab 就会关闭连续选择。已有选区由应用保留，下次进入导航层时，L 不再带 Shift。也可以在同一次按住 Tab 时再点 S 关闭。'
+  },
+  {
+    title:'三键重叠',question:'V 还没松开，空格就按下了。此时 Tab 仍在判定中，会输出什么？',
+    duration:240,spans:[['tab',0,130],['v',60,155],['spc',115,180]],
+    options:['粘贴并换行','Tab、字母 v 和空格'],answer:1,
+    why:'V 后面紧跟着另一个按键，两键发生重叠。Kanata 保留原来的输入顺序。要粘贴时，保持 Tab 按下，单独点一下 V。'
+  },
+  {
+    title:'安全粘贴',question:'点 V 完成粘贴后，继续按着 Tab 点空格。会自动换行吗？',
+    duration:500,spans:[['tab',0,460],['v',80,180],['spc',260,375]],
+    options:['只粘贴，不换行','跳到行尾并换行'],answer:0,
+    why:'粘贴后，这一次按住 Tab 期间的自动换行会暂停。要在行尾换行，松开 Tab，再按 Tab 和空格。实体 Enter 仍然有效。'
+  },
+  {
+    title:'连续编辑',question:'按住 Tab，依次点逗号、C、O 和 V。文字会怎样变化？',
+    duration:800,spans:[['tab',0,760],[',',60,160],['c',210,310],['o',360,460],['v',530,650]],
+    options:['输入四个普通字符','复制左侧单词到行尾'],answer:1,
+    why:'点逗号选词就确认了导航层。接下来可以连着复制、跳到行尾、粘贴。整套操作只需要按住一次 Tab。'
+  },
+  {
+    title:'切回打字',question:'用 D 和 I 选到行首后，松开 Tab 再输入 d、i。会发生什么？',
+    duration:600,spans:[['tab',0,260],['d',50,210],['i',100,165],['d',340,420],['i',450,530]],
+    options:['输入 di 替换选区','再次选到行首'],answer:0,
+    why:'按住 Tab 和 D 再按 I 会立即扩选。D、F、S 保留快捷键优先。缩进后要输入 di、fo 或 sh，请先松开 Tab。'
   }
 ]
 function Timeline({drill}:{drill:Exercise}){
@@ -40,7 +64,7 @@ function Timeline({drill}:{drill:Exercise}){
   return <div className="timeline" role="img" aria-label={spans.map(([k,a,b])=>label(k)+' 从 '+a+' 到 '+b+' 毫秒').join('，')}>
     <div className="scale"><span>0</span><span>{duration/2}</span><span>{duration} ms</span></div>
     {keys.map(k=><div className="stroke" key={k}>
-      <b>{k==="'"?'单引号':k===';'?'分号':label(k)}</b><div>{spans.filter(([key])=>key===k).map(([,a,b])=>
+      <b>{k==="'"?'单引号':k===';'?'分号':k===','?'逗号':label(k)}</b><div>{spans.filter(([key])=>key===k).map(([,a,b])=>
         <i key={a} style={{left:at(a),width:at(b-a)}}/>)}</div>
     </div>)}
   </div>
@@ -52,8 +76,8 @@ export function Safety({resume}:{resume:()=>void}){
   const finished=drills.every((d,i)=>choices[i]===d.answer)
   const next=drills.findIndex((d,i)=>i>index&&choices[i]!==d.answer)
   return <article className="other safety">
-    <h1>安全练习</h1>
-    <p>看图判断按键结果，点击选项作答。无需按实体组合键，练习不计入课程进度。</p>
+    <div className="split wrap"><h1>安全练习</h1><span className="drillCount" aria-live="polite">已答对 {drills.filter((d,i)=>choices[i]===d.answer).length} / {drills.length} 题</span></div>
+    <p>看图选择答案。无需按实体组合键，这 8 题不计入课程进度。</p>
     <div className="layers" role="group" aria-label="选择练习">
       {drills.map((d,i)=><button key={d.title} aria-pressed={index===i} onClick={()=>setIndex(i)}>
         {choices[i]===d.answer?<Check aria-label="已答对"/>:<span>{i+1}</span>}{d.title}
