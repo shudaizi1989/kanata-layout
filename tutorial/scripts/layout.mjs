@@ -54,7 +54,20 @@ function readProfile(name) {
   }
   const fnKeys="1234567890-=".split("")
   layers.lctl = {...layers.lctl,...Object.fromEntries(fnKeys.map(k=>[k,play("+tab +lctl "+k+" -lctl -tab")]))}
+  const tapKeys=clean.match(/\(tap-on-press\s+([^()]+)\)/)?.[1].trim().split(/\s+/)
+  assert(tapKeys,"Check Tab tap-on-press group")
+  const deferred=[], singleEdits=[]
   if(plus){
+    const punctuation={",":"Comma",".":"Dot",";":"SColon","'":"Quote"}
+    for(const key of [..."dfsnm,.zxcv;'"]){
+      const roll=play("+tab +"+key+" -tab -"+key)
+      assert.equal(roll,"Tab "+(punctuation[key]??key.toUpperCase()),"Check release order for "+key)
+      deferred.push(key)
+    }
+    for(const key of [..."zxcv;'"]){
+      assert.equal(play("+tab +lsft "+key+" -lsft -tab"),"LShift","Check edit guard for "+key)
+      singleEdits.push(key)
+    }
     for(const state of ["d","f","df","s","sf"]){
       const down = [...state].map(k=>k==="s"?"s":"+"+k)
       const up = [...state].reverse().filter(k=>k!=="s").map(k=>"-"+k)
@@ -65,7 +78,7 @@ function readProfile(name) {
   }
   const hold = clean.match(/\(tap-hold-keys\s+0\s+(\d+)\s+tab\s+@navhold/)
   assert(hold,"Recheck the Tab threshold and the tap/hold lesson")
-  return {base,layers,holdMs:Number(hold[1]),hash:hash(config).slice(0,10)}
+  return {base,layers,tapKeys,deferred,singleEdits,holdMs:Number(hold[1]),hash:hash(config).slice(0,10)}
 }
 const data = {...readProfile("basic"),plus:readProfile("plus")}
 const dir=new URL("../src/",import.meta.url)

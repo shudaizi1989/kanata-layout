@@ -68,8 +68,7 @@ both | functions | +tab 9 -tab | F9
 both | functions | +tab 0 -tab | F10
 both | functions | +tab - -tab | F11
 both | functions | +tab = -tab | F12
-basic | functions | +tab +lctl 5 -lctl -tab | F5
-plus | functions | +tab +lctl 5 -lctl -tab | LCtrl+F5
+both | functions | +tab +lctl 5 -lctl -tab | F5
 both | tab | tab | Tab
 both | tab | +tab 500ms -tab | none
 both | tab | +tab 500ms l -tab | Right
@@ -148,11 +147,13 @@ plus | enhanced | +tab s +p 410ms ~p -p -tab a | LShift+PgDown LShift+PgDown A
 plus | extras | +tab s h m o c -tab +tab h -tab a | LShift+Left LCtrl+LShift+Right LShift+End LCtrl+C Left A
 plus | extras | +tab s s l -tab | Right
 plus | extras | +tab s +h -tab a -h | LShift+Left A
-plus | extras | +tab +s -tab -s +tab h -tab | Left
+plus | extras | +tab +s -tab -s +tab h -tab | Tab S Left
 plus | extras | +tab +d +l -tab -d -l a | LShift+Right A
 plus | extras | +tab n m , . -tab | LCtrl+Left LCtrl+Right LCtrl+LShift+Left LCtrl+LShift+Right
 plus | extras | +tab . . c -tab | LCtrl+LShift+Right LCtrl+LShift+Right LCtrl+C
-plus | extras | +tab +d +m ~m -m -d -tab | LCtrl+LShift+Right LCtrl+LShift+Right
+# A repeat while Tab is undecided produces no extra stroke. After activation, M repeats.
+plus | extras | +tab +d +m ~m -m -d -tab | LCtrl+LShift+Right
+plus | extras | +tab +d +m 410ms ~m -m -d -tab | LCtrl+LShift+Right LCtrl+LShift+Right
 plus | extras | +tab z x c v -tab | LCtrl+Z LCtrl+X LCtrl+C LCtrl+V
 plus | extras | +tab ; ' -tab | BSpace Delete
 plus | extras | +tab +x -tab -x | Tab X
@@ -162,3 +163,49 @@ plus | extras | +tab v -tab | LCtrl+V
 plus | extras | +tab c -tab | LCtrl+C
 plus | extras | +tab +; -tab -; | Tab SColon
 plus | extras | +tab ' -tab | Delete
+# Plus: quick rolls preserve typing. A nested key or explicit direction confirms navigation.
+plus | rollover | +tab +d -tab -d e | Tab D E
+plus | rollover | +tab +f -tab -f a | Tab F A
+plus | rollover | +tab +n -tab -n | Tab N
+plus | rollover | +tab +d +f -tab -d -f | Tab D F
+plus | rollover | +tab +d +f h -f -d -tab a | LCtrl+LShift+Left A
+plus | rollover | +tab +f +d l -d -f -tab a | LCtrl+LShift+Right A
+plus | rollover | +tab +s h -s l -tab +tab l -tab | LShift+Left LShift+Right Right
+plus | rollover | +tab +d n m -d -tab | LCtrl+LShift+Left LCtrl+LShift+Right
+plus | rollover | +tab +f +h -tab -h -f a | LCtrl+Left A
+plus | rollover | +tab +d +f +l -tab -f -d -l a | LCtrl+LShift+Right A
+plus | rollover | +tab +v h -v -tab | LCtrl+V Left
+plus | rollover | +tab +v +a -tab -v -a | Tab V A
+# The first Delete must never turn into Shift+Delete. Editing is edge-triggered.
+plus | guard | +tab +lsft ' -lsft -tab a | A
+plus | guard | +tab +rsft ' -rsft -tab a | A
+plus | guard | +tab +lsft l ' -lsft -tab a | LShift+Right A
+plus | guard | +tab +d l ' -d -tab | LShift+Right Delete
+plus | guard | +tab s l ' h -tab a | LShift+Right Delete LShift+Left A
+plus | guard | +tab 350ms +' +lsft ~' -lsft -' -tab | Delete
+plus | guard | +tab +v 350ms h -v -tab | LCtrl+V Left
+plus | guard | +tab +lsft +v -lsft ~v -v -tab a | A
+plus | guard | +tab +ralt +v -tab -v -ralt a | A
+plus | guard | +tab +lctl +z -tab -lctl -z a | A
+plus | guard | +tab +lalt 4 -lalt -tab | F4
+plus | guard | +tab +4 +lalt ~4 -lalt -4 -tab | F4 F4
+plus | guard | +tab +lctl 5 l -lctl -tab a | F5 LCtrl+Right A
+plus | guard | +tab +d +f h -d -f x l -tab | LCtrl+LShift+Left LCtrl+X Right
+plus | guard | +tab s n c o spc v -tab a | LCtrl+LShift+Left LCtrl+C LShift+End End Enter LCtrl+V A
+plus | rollover | +tab s +s h -s l -tab | Left Right
+plus | rollover | +tab +s +n -n -s -tab | LCtrl+LShift+Left
+plus | rollover | +tab +s +l -tab -s -l +tab h -tab | LShift+Right Left
+plus | rollover | +tab +v +x -x -v -tab | LCtrl+V LCtrl+X
+plus | rollover | +tab +v +lsft -v -lsft -tab | LCtrl+V
+plus | rollover | +tab +x +h -tab -h -x | LCtrl+X Left
+plus | rollover | +tab +v +n -n -v -tab | LCtrl+V LCtrl+Left
+
+both | repeat | +bspc 400ms ~bspc -bspc | BSpace BSpace
+both | repeat | +del 400ms ~del -del | Delete Delete
+# Enter a second Tab layer before releasing the previous local modifiers.
+plus | reset | +tab +s +h -tab -h +tab l -tab -s a | LShift+Left Right A
+plus | reset | +tab +s +f +h -tab -h +tab l -tab -f -s a | LCtrl+LShift+Left Right A
+plus | reset | +tab +d h -tab +tab l -tab -d a | LShift+Left Right A
+plus | reset | +tab +f h -tab +tab l -tab -f a | LCtrl+Left Right A
+plus | guard | +tab s +h ' -h -tab a | LShift+Left Delete A
+plus | guard | +tab +lctl +4 ' -4 -lctl -tab a | F4 A

@@ -10,8 +10,10 @@
 
 | 配置 | 用途 | 验证范围 |
 | --- | --- | --- |
-| [基础版](config/kanata.kbd) | 日常使用。保留原有导航、功能键和行尾换行 | Windows 已试用，111 组模拟 |
-| [增强版](experimental/plus.kbd) | 独立试验。增加选词、临时扩选和层内剪贴板操作 | 160 组模拟，[快捷键和 uTools](docs/design.md#模块化后的增强版实测) 已通过 Windows 真机验证 |
+| [基础版](config/kanata.kbd) | 日常使用。保留原有导航、功能键和行尾换行 | Windows 已试用，259 组模拟 |
+| [增强版](experimental/plus.kbd) | 独立试验。增加选词、临时扩选和层内剪贴板操作 | 596 组模拟。优化后[快捷键和 uTools 已通过 Windows 真机复测](docs/safety.md#优化后的增强版真机验证) |
+
+增强版的编辑键长按只执行一次，带额外修饰键时会拦截。两版通过 Tab 层输出的功能键都不附加修饰键。试用前可先看[安全练习与复测步骤](docs/safety.md)。
 
 两个入口共用 `layout/` 目录。保留仓库的目录结构，每次只加载一个入口。详细键位和按键顺序见[键位指南](docs/keymap.md)。
 
@@ -50,13 +52,15 @@ node tests/run.mjs
 
 测试需要 Node.js 22.12+ 和本机模拟器缓存。新克隆首次运行前执行 `.\scripts\Get-Simulator.ps1`。已有对应缓存时可以全程离线。见[测试说明](tests/README.md)。
 
-切换版本、移动仓库、变更引用路径或迁移旧入口时需要重新部署。在仓库根目录用 PowerShell 按需选择下面的一条命令。
+**临时试用**　先退出托盘中正在运行的 Kanata，再用 `kanata.exe --cfg "增强版入口的完整路径"` 启动。退出后按平时方式重新打开，即可加载原来的默认配置。不要同时运行两个实例。
+
+更改默认版本、移动仓库、变更引用路径或迁移旧入口时需要重新部署。在仓库根目录用 PowerShell 按需选择下面的一条命令。
 
 ```powershell
 # 指向当前仓库的基础版
 .\scripts\Manage-Layout.ps1 -KanataDir $dir -Action Deploy
 
-# 试用增强版
+# 将以后默认加载的版本改为增强版
 .\scripts\Manage-Layout.ps1 -KanataDir $dir -Action Deploy -Profile Plus
 
 # 恢复上一个入口文件

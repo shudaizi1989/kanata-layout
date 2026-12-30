@@ -1,22 +1,39 @@
 ;; S 切换一个内部标记。退出 Tab 层时清除，选区保留给应用。
 (defvirtualkeys selecting nop0)
-;; 未列入的 Z/X/C/V 及删除键在短时间内按释放顺序分辨，减轻误操作。
+;; D/F/S、N/M、逗号、句号和六个编辑键不在两张表中。Tab 判定期间，
+;; 先松 Tab 保留普通输入，先松目标键或按下明确的导航键则进入导航层。
 (t! setup-base
-  (multi (layer-while-held nav) (on-release release-vkey selecting))
+  ;; 重新进入前清除上次尚未松开的 D/F/S 标记，避免跨层带入修饰。
+  (multi (release-key nop1) (release-key nop2) (release-key nop3) (release-key nop4)
+         (layer-while-held nav) (on-release release-vkey selecting))
   (tap-on-press a b e g q r t w y)
-  (hold-on-press h j k l u i o p d f s n m , . spc 1 2 3 4 5 6 7 8 9 0 - =
+  (hold-on-press h j k l u i o p spc 1 2 3 4 5 6 7 8 9 0 - =
                  caps lctl rctl lsft rsft ralt)
 )
 
 ;; D 与 F 仅对导航键生效，不向整个系统持续按下 Shift 或 Ctrl。
 ;; nop0 为 S 的选择状态，nop1 为 D，nop2 为 F。
-;; 组合键分支放前面，让长按重复导航键。
+;; S 切换虚拟键会延迟一个事件。按住 S 时用 nop3/4 立即标明开/关，
+;; 确保与 S 同时排队的第一步移动也使用正确的选区状态。
+(defvar extending (or nop1 nop3 (and nop0 (not nop4))))
 (deftemplate move (plain jump select jumpselect)
   (switch
-    ((and nop2 (or nop0 nop1))) $jumpselect break
+    ((and nop2 $extending)) $jumpselect break
     (nop2) $jump break
-    (nop0 nop1) $select break
+    ($extending) $select break
     () $plain break))
+
+;; 检查真实修饰键与当前输出（包括 CapsLock / 右 Alt 的映射）。
+;; D、F、S 使用的内部标记不参与判断。冲突时整次拦截，不传递原字符。
+;; 普通宏只运行一次。让后续事件等最多 8 ms，给宏留出释放 Ctrl 的时间。
+;; 两个 XX 均无输出，不能简化掉，否则同批判定的 V、H 会输出 Ctrl+Left。
+(deftemplate edit-once (action)
+  (switch
+    ((or lsft rsft lctl rctl lalt ralt lmet rmet
+         (input real lsft) (input real rsft) (input real lctl) (input real rctl)
+         (input real lalt) (input real ralt) (input real lmet) (input real rmet)
+         (input real caps))) XX break
+    () (multi (macro $action) (tap-hold 0 8 XX XX)) break))
 
 (deflayermap (nav)
   h (t! move left C-left S-left C-S-left)
@@ -27,15 +44,19 @@
   i (t! move home C-home S-home C-S-home)
   o (t! move end C-end S-end C-S-end)
   p (t! move pgdn C-pgdn S-pgdn C-S-pgdn)
-  s (on-press toggle-vkey selecting)
+  s (switch
+      (nop0) (multi nop4 (on-press toggle-vkey selecting)) break
+      () (multi nop3 (on-press toggle-vkey selecting)) break)
   d nop1    f nop2
-  n (switch (nop0 nop1) C-S-left break () C-left break)
-  m (switch (nop0 nop1) C-S-rght break () C-rght break)
+  n (switch ($extending) C-S-left break () C-left break)
+  m (switch ($extending) C-S-rght break () C-rght break)
   , C-S-left    . C-S-rght
-  z C-z    x C-x    c C-c    v C-v
-  ; bspc    ' del
+  z (t! edit-once C-z)   x (t! edit-once C-x)
+  c (t! edit-once C-c)   v (t! edit-once C-v)
+  ; (t! edit-once (unmod bspc))    ' (t! edit-once (unmod del))
   spc @newline
-  ;; 增强版保留 F 键的物理修饰键，例如按住 Tab 和 Ctrl 再按 5 输出 Ctrl + F5。
-  1 f1    2 f2    3 f3    4 f4    5 f5    6 f6
-  7 f7    8 f8    9 f9    0 f10   - f11   = f12
+  ;; 功能键与基础版一致，隔离包括长按过程中加入的修饰键。
+  1 (unmod f1)    2 (unmod f2)    3 (unmod f3)    4 (unmod f4)
+  5 (unmod f5)    6 (unmod f6)    7 (unmod f7)    8 (unmod f8)
+  9 (unmod f9)    0 (unmod f10)   - (unmod f11)   = (unmod f12)
 )

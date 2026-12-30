@@ -2,7 +2,7 @@ import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import type {KeyboardEvent} from 'react'
 import {ArrowRight,CheckCircle2,ChevronLeft,ChevronRight,ChevronDown,ChevronUp,Eye,EyeOff,FileText,Keyboard as Board,Lightbulb,Pause,Play,RotateCcw,Square,Undo2} from 'lucide-react'
 import {lessons,gesture,type Profile} from './lessons'
-import {enterCommand,chord,navLayer,outputOf,modifiers,feedback,range,match,apply,route,same,systemAction,label,type Doc} from './engine'
+import {enterCommand,chord,isEdit,waitsForRelease,navLayer,outputOf,modifiers,feedback,range,match,apply,route,same,systemAction,label,type Doc} from './engine'
 import {Keyboard,Combo} from './Keyboard'
 import layout from './layout.json'
 
@@ -13,13 +13,16 @@ type Props={
   record:(errors:number,helped:boolean,ms:number)=>void
 }
 type Frame={doc:Doc,step:number}
-const physical:Record<string,string>={Comma:',',Period:'.',Semicolon:';',Quote:"'",Equal:'=',Minus:'-',AltRight:'ralt',ShiftLeft:'lsft',ShiftRight:'rsft',ControlLeft:'lctl',ControlRight:'rctl',CapsLock:'caps',Tab:'tab',Space:'spc',Backspace:'bspc',Enter:'ret'}
+const physical:Record<string,string>={Comma:',',Period:'.',Semicolon:';',Quote:"'",Equal:'=',Minus:'-',AltLeft:'lalt',MetaLeft:'win',MetaRight:'win2',AltRight:'ralt',ShiftLeft:'lsft',ShiftRight:'rsft',ControlLeft:'lctl',ControlRight:'rctl',CapsLock:'caps',Tab:'tab',Space:'spc',Backspace:'bspc',Enter:'ret'}
 function code(e:KeyboardEvent){return physical[e.code]||e.code.replace(/^Key|^Digit/,'').toLowerCase()}
 export function Practice({index,round,real,profile,lastLesson,completed,totalTasks,previouslyDone,advance,go,record}:Props){
   const lesson=lessons[index], task=lesson.rounds[round], states=route(task), total=task.steps.length
   const plus=profile==='plus', editing=lesson.chapter===6
   const nextLabel=!round?'独立练习':lastLesson?'查看统计':'下一课'
-  const [frame,setFrame]=useState<Frame>({doc:states[0],step:0})
+  const [frame,renderFrame]=useState<Frame>({doc:states[0],step:0})
+  // Several waiting key presses can be resolved in one browser event.
+  const latest=useRef(frame)
+  function setFrame(next:Frame){latest.current=next;renderFrame(next)}
   const [msg,setMsg]=useState(''),[bad,setBad]=useState(false),[hint,setHint]=useState(!round)
   const [visible,setVisible]=useState(true),[held,setHeld]=useState<string[]>([]),[flash,setFlash]=useState<string[]>([])
   const [demo,setDemo]=useState(-1),[paused,setPaused]=useState(false),[slow,setSlow]=useState(false)
@@ -29,7 +32,8 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
   const history=useRef<Frame[]>([]),errors=useRef(0),helped=useRef(false),marked=useRef(false)
   const clock=useRef(0),time=useRef(0),flashId=useRef(0),prefersIME=useRef(false)
   const physicalHeld=useRef(new Set<string>()),tabTime=useRef(0),tabUsed=useRef(false)
-  const pending=useRef<{key:string,timer:number}|null>(null)
+  const pending=useRef<{keys:string[],timer:number}|null>(null)
+  const noRepeat=useRef(new Set<string>())
   const inDemo=demo>=0, done=frame.step===total
   const pos=inDemo?Math.min(total,Math.floor((demo+1)/2)):frame.step
   const doc=inDemo?states[pos]:frame.doc
@@ -52,7 +56,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
   }
   function clearKeys(){
     cancelPending()
-    clearTimeout(flashId.current);physicalHeld.current.clear(); setHeld([]);setFlash([]);tabTime.current=0;tabUsed.current=false
+    clearTimeout(flashId.current);physicalHeld.current.clear();noRepeat.current.clear(); setHeld([]);setFlash([]);tabTime.current=0;tabUsed.current=false
   }
   function startClock(){if(!clock.current&&!document.hidden)clock.current=performance.now()}
   useEffect(()=>{
@@ -109,6 +113,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
   }
   function commit(next:Doc,action:string,assisted=false){
     if(done||inDemo||marked.current)return
+    const frame=latest.current, current=task.steps[frame.step]
     startClock()
     if(assisted)helped.current=true
     if(history.current.length>100)history.current.shift()
@@ -143,6 +148,8 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
   }
   function perform(action:string,pressed:string[],assisted=false){
     if(done||inDemo)return
+    if(action==='blocked'){error('已拦截编辑。请松开额外的修饰键，重新按一次编辑键。');return}
+    const frame=latest.current
     if(!editing&&['copy','cut','paste','undoCut'].includes(action)){
       error('请在增强版第七章练习复制、剪切、粘贴和撤销。');return
     }
@@ -169,7 +176,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
       return
     }
     startClock()
-    if((modifiers.includes(k)&&!(k==='tab'&&isTab))||localMod(k,held)){
+    if((modifiers.includes(k)&&!(k==='tab'&&isTab))||localMod(k,held)||(plus&&held.includes('tab')&&['lalt','win','win2'].includes(k))){
       setHeld(h=>h.includes(k)?h.filter(x=>x!==k&&!(k==='tab'&&localMod(x,h))):[...h,k])
       setMsg('');setBad(false);return
     }
@@ -179,13 +186,30 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
     if(!held.includes('s'))setHeld(sustain?held.filter(mod=>gesture(following).includes(mod)):[])
     perform(action,[...held,k],real&&!isCase)
   }
-  // The first edit key overlapping a short Tab waits for release order, just like plus.kbd.
+  function localPress(k:string){
+    const active=physicalHeld.current
+    if(k==='s'&&active.has(k))active.delete(k)
+    else active.add(k)
+    setHeld([...active]);setMsg('');setBad(false)
+  }
+  // The first release, a direct navigation key or the timeout settles the whole queue.
   function resolvePending(tabFirst=false){
     if(!pending.current)return
-    const {key}=pending.current
+    const {keys}=pending.current
     cancelPending()
-    perform(tabFirst?'text:\t'+key:chord(['tab'],key,profile),[key])
-    if(tabFirst)setMsg('先松开了 Tab，输入了制表符和普通字符。请撤销后先松开编辑键。')
+    if(tabFirst){
+      perform('text:\t'+keys.join(''),keys)
+      setMsg('已保留 Tab 和普通字符。要使用导航层，请先松开目标键。')
+      return
+    }
+    for(const k of keys){
+      if(marked.current)break
+      if(localMod(k,[...physicalHeld.current]))localPress(k)
+      else{
+        if(isEdit(k))noRepeat.current.add(k)
+        perform(chord([...physicalHeld.current],k,profile),[k])
+      }
+    }
   }
   function down(e:KeyboardEvent<HTMLElement>){
     if(e.nativeEvent.isComposing||e.nativeEvent.keyCode===229||prefersIME.current)return
@@ -201,18 +225,45 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
       return
     }
     if(done)return
-    if(e.metaKey||e.altKey&&e.code!=='AltRight'&&!physicalHeld.current.has('ralt'))return
     const k=code(e)
+    const inPlusTab=!real&&plus&&physicalHeld.current.has('tab')
+    if(!real&&plus&&e.repeat&&noRepeat.current.has(k)){e.preventDefault();return}
+    if(inPlusTab&&k==='tab'&&e.repeat){e.preventDefault();return}
+    if(inPlusTab&&isEdit(k)&&(e.altKey||e.metaKey)){
+      e.preventDefault();tabUsed.current=true;noRepeat.current.add(k)
+      if(!e.repeat)perform('blocked',[])
+      return
+    }
+    if(e.metaKey||e.altKey&&e.code!=='AltRight'&&!physicalHeld.current.has('ralt'))return
     if(e.key==='Tab'&&(e.shiftKey||e.ctrlKey||e.altKey))return
     if(real&&e.key==='Tab'&&!isTab)return
     if(isCase){if(e.key!=='Tab')e.preventDefault();return}
-    if(!real&&plus&&physicalHeld.current.has('tab')){
-      if(pending.current?.key===k){e.preventDefault();return}
+    if(inPlusTab){
+      if(pending.current?.keys.includes(k)){e.preventDefault();return}
       const wait=layout.plus.holdMs-(performance.now()-tabTime.current)
-      if(!tabUsed.current&&wait>0&&["z","x","c","v",";","'"].includes(k)){
+      const deciding=(!tabUsed.current||pending.current)&&wait>0
+      if(deciding&&waitsForRelease(k)){
         e.preventDefault()
         tabUsed.current=true
-        pending.current={key:k,timer:window.setTimeout(()=>resolvePending(),wait)}
+        pending.current??={keys:[],timer:window.setTimeout(()=>resolvePending(),wait)}
+        pending.current.keys.push(k)
+        return
+      }
+      if(deciding&&layout.plus.tapKeys.includes(k)){
+        e.preventDefault()
+        if(pending.current){
+          pending.current.keys.push(k)
+          resolvePending(true)
+        }else perform('text:\t'+k,['tab',k])
+        physicalHeld.current.delete('tab');tabTime.current=0
+        setHeld([...physicalHeld.current])
+        return
+      }
+      resolvePending()
+      if(marked.current){e.preventDefault();return}
+      if(isEdit(k)){
+        e.preventDefault();noRepeat.current.add(k);tabUsed.current=true
+        if(!e.repeat)perform(chord([...physicalHeld.current],k,profile),[k])
         return
       }
     }
@@ -226,16 +277,14 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
       e.preventDefault()
       if(e.repeat)return
       tabUsed.current=true
-      if(k==='s'&&physicalHeld.current.has('s'))physicalHeld.current.delete('s')
-      else physicalHeld.current.add(k)
-      setHeld([...physicalHeld.current]);setMsg('');setBad(false)
+      localPress(k)
       return
     }
     if(!real&&modifiers.includes(k)){
       e.preventDefault()
       if(e.repeat)return
       physicalHeld.current.add(k);setHeld([...physicalHeld.current])
-      if(k==='tab'){tabUsed.current=false;tabTime.current=performance.now()}
+      if(k==='tab'){tabUsed.current=plus&&physicalHeld.current.size>1;tabTime.current=performance.now()}
       else if(tabTime.current)tabUsed.current=true
       return
     }
@@ -261,7 +310,10 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
   function up(e:KeyboardEvent<HTMLTextAreaElement>){
     if(real||inDemo||done)return
     const k=code(e)
-    if(pending.current&&(k===pending.current.key||k==='tab'))resolvePending(k==='tab')
+    if(pending.current&&(pending.current.keys.includes(k)||k==='tab')){
+      resolvePending(k==='tab'&&performance.now()-tabTime.current<=layout.plus.holdMs)
+    }
+    noRepeat.current.delete(k)
     if(k==='s'||!physicalHeld.current.delete(k))return
     if(k==='tab')for(const name of ['s','d','f'])physicalHeld.current.delete(name)
     setHeld([...physicalHeld.current])

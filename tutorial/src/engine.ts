@@ -1,3 +1,4 @@
+import layout from './layout.json'
 import {bindings,nav, type Profile, type Task} from './lessons'
 
 type Snapshot={text:string,anchor:number,head:number}
@@ -118,10 +119,13 @@ export function navLayer(held:string[]){
   const ctrl=held.some(k=>['caps','lctl','rctl'].includes(k))
   return held.includes('ralt')||ctrl&&shift?'ralt':shift?'lsft':ctrl?'lctl':'tab'
 }
+export const isEdit=(k:string)=>layout.plus.singleEdits.includes(k)
+export const waitsForRelease=(k:string)=>layout.plus.deferred.includes(k)
 export function chord(held:string[],key:string,profile:Profile='basic'){
   const shift=held.includes('lsft')||held.includes('rsft')||held.includes('ralt')
   const ctrl=held.some(k=>['caps','lctl','rctl','ralt'].includes(k))
   if(profile==='plus'&&held.includes('tab')){
+    if(isEdit(key)&&(shift||ctrl||held.some(k=>['lalt','win','win2','lmet','rmet'].includes(k))))return 'blocked'
     const state=navLayer(held)
     if(['d','f','df','s','sf'].includes(state)&&'hjkluiopnm'.includes(key)&&key.length===1)return state+key
     if(bindings[key])return bindings[key]

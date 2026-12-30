@@ -1,7 +1,8 @@
 import {createRoot} from 'react-dom/client'
 import {useEffect,useRef,useState} from 'react'
-import {ArrowRight,BookOpen,ChartNoAxesColumn,Check,CheckCircle2,ChevronDown,ChevronRight,CircleHelp,House,Keyboard,Maximize,Menu,Minimize,Moon,PanelLeft,Sun,X} from 'lucide-react'
+import {ArrowRight,BookOpen,ChartNoAxesColumn,Check,CheckCircle2,ChevronDown,ChevronRight,CircleHelp,House,Keyboard,Maximize,Menu,Minimize,Moon,ShieldCheck,PanelLeft,Sun,X} from 'lucide-react'
 import {Explore} from './Keyboard'
+import {Safety} from './Safety'
 import {Practice} from './Practice'
 import {syllabus,chapters,commonCount,type Profile} from './lessons'
 import {readSettings,storeKey,summarizeProgress,type Mode,type Progress} from './progress'
@@ -9,9 +10,9 @@ import layout from './layout.json'
 import './style.css'
 import './extra.css'
 
-type Page='home'|'course'|'explore'|'stats'
+type Page='home'|'course'|'explore'|'safety'|'stats'
 const read=()=>readSettings(key=>localStorage.getItem(key))
-const pages=[['home','学习首页',House],['course','交互课程',BookOpen],['explore','键位探索',Keyboard],['stats','学习统计',ChartNoAxesColumn]] as const
+const pages=[['home','学习首页',House],['course','交互课程',BookOpen],['explore','键位探索',Keyboard],['safety','安全练习',ShieldCheck],['stats','学习统计',ChartNoAxesColumn]] as const
 const pad=(n:number)=>String(n).padStart(2,'0')
 const minutes=(ms:number)=>ms<60000?Math.round(ms/1000)+' 秒':Math.round(ms/6000)/10+' 分钟'
 function App(){
@@ -89,6 +90,7 @@ function App(){
     update({records:{...records,[key]:{attempts:prev.attempts+1,ms:prev.ms+ms,errors:prev.errors+errors,solo:prev.solo+Number(round&&!assisted)}}})
   }
   function switchCourse(p:Profile,m:Mode){
+    if(p==='basic'&&page==='safety')navigate('course')
     setDb({...db,profile:p,mode:m})
     setExpanded(syllabus(p).lessons[db[m][p].last].chapter)
   }
@@ -102,7 +104,7 @@ function App(){
         <rect x="1" y="1" height="30" width="30" rx="9" fill="currentColor"/>
         <path d="M7 8h4.5v16H7zm6 8 6.5-8H25l-6.4 8 6.4 8h-5.5z" fill="var(--ink)"/>
       </svg>Kanata Lab<small>2.0</small><button ref={dismissMenu} className="icon onmobile" onClick={()=>setDrawer(false)} aria-label="关闭菜单"><X/></button></div>
-      <nav>{pages.map(([id,name,Icon])=><button key={id} aria-current={id===page?'page':undefined} onClick={()=>navigate(id)}><Icon/>{name}</button>)}</nav>
+      <nav>{pages.filter(([id])=>plus||id!=='safety').map(([id,name,Icon])=><button key={id} aria-current={id===page?'page':undefined} onClick={()=>navigate(id)}><Icon/>{name}</button>)}</nav>
       <div className="toc" ref={toc}>
         <div className="tocLabel">课程目录</div>
         {groups.map((_,i)=><div className={'chapter '+(expanded===i?'expanded':'')} key={i}>
@@ -140,6 +142,7 @@ function App(){
       </header>
       {page==='course'?<Practice profile={profile} completed={completed} totalTasks={totalTasks} previouslyDone={!!records[lesson.num+'/'+round]} lastLesson={last===total-1} key={[profile,mode,last,round,reload].join('/')} index={last} round={round} real={mode==='live'} go={go} record={record}
         advance={()=>!round?go(last,1):last<total-1?go(last+1):navigate('stats')}/>:
+      page==='safety'?<Safety resume={()=>navigate('course')}/>:
       page==='explore'?<Explore key={profile} profile={profile} open={go}/>:
       page==='home'?<article className="other">
         <h1>{count===total?'全部课程已完成':completed?'继续学习':plus?'学习增强键位':'从主键区开始'}</h1>
@@ -175,7 +178,7 @@ function App(){
       <h3>教程版本</h3><p>基础版学习前四章，增强版增加第五至七章。切换教程不会更改电脑上的 Kanata。实战前请确认运行的配置与教程一致。</p>
       <h3>实战 · 已启动 Kanata</h3><p>点击练习文字，用英文小写输入。网页根据系统输出判断光标、选区和文本，亮键代表建议手势。屏幕键盘也可辅助练习。</p>
       <h3>模拟 · 未启用改键</h3><p>已启用改键时，跨版本体验请直接点击屏幕键盘。未启用时可在练习框内按住 Tab 配合字母。按 Esc 退出输入。CapsLock 与右 Alt 推荐使用屏幕键盘，避免系统状态变化。</p>
-      {plus&&<><h3>增强版练习</h3><p>在屏幕上点击 Tab，再点 D 或 F 可保持按住，再点一次松开。刚按下 Tab 就使用编辑键时，先松开编辑键。点 S 切换连续选择，松开 Tab 即关闭。实战仅能看到应用收到的输出。第七章的剪贴板仅供当前题使用，重置或离开即清空。</p></>}
+      {plus&&<><h3>增强版练习</h3><p>在屏幕上点击 Tab，再点 D 或 F 可保持按住，再点一次松开。刚按下 Tab 就使用增强键时，请先松开目标键。编辑键长按只执行一次，额外的修饰键会拦截编辑。可在「安全练习」查看按键顺序。点 S 切换连续选择，松开 Tab 即关闭。实战仅能看到应用收到的输出。第七章的剪贴板仅供当前题使用，重置或离开即清空。</p></>}
       <h3>练习快捷键</h3><p>在练习区完成一题后，按 <kbd>Enter</kbd> 进入独立练习或下一课。最后一题完成后按它查看统计。按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 重练当前题。做题时 Enter 仍可换行。</p>
       <h3>学习进度</h3><p>每完成一道新题，进度增加一题。跟练和独立题都完成才算学完一课。重练会计入次数，已完成的题数保持不变。两版共享前四章进度，实战和模拟单独计数。分别记住上次的课和轮次，切换时重置当前题。关闭前请完成本题。更换浏览器、移动离线文件或清除站点数据可能影响记录。</p>
       <small>Kanata Lab 2.0 · {version} · 配置 {plus?layout.plus.hash:layout.hash}</small>

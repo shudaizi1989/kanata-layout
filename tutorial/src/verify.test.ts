@@ -2,7 +2,7 @@ import {expect,test} from 'vitest'
 import layout from './layout.json'
 import {readSettings,summarizeProgress} from './progress'
 import {lessons,gesture,syllabus,commonCount} from './lessons'
-import {enterCommand,apply,chord,match,outputOf,navLayer,route,same,startDoc,systemAction} from './engine'
+import {isEdit,waitsForRelease,enterCommand,apply,chord,match,outputOf,navLayer,route,same,startDoc,systemAction} from './engine'
 
 test('layout and every combination taught by the first four chapters',()=>{
   expect(layout.base).toEqual({caps:'LCtrl',tab:'Tab',ralt:'LCtrl LShift',bspc:'BSpace',spc:'Space'})
@@ -44,14 +44,17 @@ test('examples and output normalization',()=>{
   expect(apply(startDoc('x|y'),'indent').text).toBe('x\ty')
 })
 
-test('enhanced layers replay the real layout including D, F, S and Ctrl+F5',()=>{
+test('enhanced layers replay the real layout including D, F, S and unmodified function keys',()=>{
   const layers=layout.plus.layers
   expect(layout.base).toEqual(layout.plus.base)
   expect(layout.holdMs).toBe(layout.plus.holdMs)
   expect(layers.tab).toEqual({...layout.layers.tab,d:'',s:'',f:'',n:'LCtrl Left',m:'LCtrl Right',
     ',':'LCtrl LShift Left','.':'LCtrl LShift Right',c:'LCtrl C',v:'LCtrl V',x:'LCtrl X',z:'LCtrl Z',";":'BSpace',"'":'Delete'})
   expect(layout.layers.lctl['5']).toBe('F5')
-  expect(layers.lctl['5']).toBe('LCtrl F5')
+  for(const k of [...'1234567890-='] as (keyof typeof layers.lctl)[]){
+    expect(layers.lctl[k]).toBe(layout.layers.tab[k])
+    expect(layers.lctl[k]).toBe(layout.layers.lctl[k])
+  }
   for(const k of [...'hjkluiop'] as (keyof typeof layers.lsft)[]){
     expect(layers.d[k]).toBe(layers.lsft[k])
     expect(layers.f[k]).toBe(layers.lctl[k])
@@ -64,6 +67,20 @@ test('enhanced layers replay the real layout including D, F, S and Ctrl+F5',()=>
   expect(navLayer(['tab','s','f'])).toBe('sf')
   expect(outputOf(chord(['tab','s','f'],'l','plus'))).toBe(systemAction('ArrowRight',true,true))
   expect(chord(['tab'],'c','basic')).not.toBe('copy')
+})
+test('plus preserves release order and guards edits independently from D, F and S',()=>{
+  expect([...layout.plus.deferred].sort()).toEqual([..."dfsnm,.zxcv;'"].sort())
+  expect([...layout.plus.singleEdits].sort()).toEqual([..."zxcv;'"].sort())
+  expect(layout.plus.tapKeys).toEqual([...'abegqrtwy'])
+  for(const k of [..."zxcv;'"]){
+    expect(isEdit(k)&&waitsForRelease(k)).toBe(true)
+    for(const mod of ['lsft','rsft','lctl','rctl','caps','lalt','ralt','win','win2']){
+      expect(chord(['tab',mod],k,'plus')).toBe('blocked')
+      expect(chord(['tab','s',mod],k,'plus')).toBe('blocked')
+    }
+    for(const mod of ['d','s','f'])expect(chord(['tab',mod],k,'plus')).toBe(chord(['tab'],k,'plus'))
+  }
+  for(const k of [...'hjkluiop1234567890-=','bspc'])expect(waitsForRelease(k)).toBe(false)
 })
 test('the clipboard and undo stack belong to one document',()=>{
   const start=startDoc('Go|')

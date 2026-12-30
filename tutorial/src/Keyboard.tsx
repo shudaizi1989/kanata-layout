@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {ArrowDown, ArrowLeft,ArrowRight,ArrowUp,CornerDownLeft,Search,X,ChevronRight,Keyboard as Board} from 'lucide-react'
 import {nav,type Profile} from './lessons'
-import {label} from './engine'
+import {isEdit,label,waitsForRelease} from './engine'
 import layout from './layout.json'
 
 type Cap=string | [string,number]
@@ -25,7 +25,6 @@ const compact:Record<string,string>={
 const shortNav:Record<string,string>={Left:'←',Right:'→',Up:'↑',Down:'↓',Home:'首',End:'尾',PgUp:'上页',PgDown:'下页'}
 function capText(output:string){
   if(compact[output])return compact[output]
-  if(output.startsWith('LCtrl F'))return output.replace('LCtrl ','C·')
   if(output.includes('Shift')||output.startsWith('LCtrl ')){
     const dest=shortNav[output.split(' ').at(-1)!]
     if(dest)return (output.includes('Shift')?'选':'')+(output.includes('Ctrl')?'跳':'')+dest
@@ -48,6 +47,9 @@ export function Keyboard({profile,target,down,held=[],press,layer='tab',inspect,
   const nextKey=target.find(k=>!held.includes(k))||guiding
   const layers=mappings(profile)
   const mapped={...layers.tab,...(profile==='plus'?layerNames:{}),...layers[layer==='tab'?'':layer]}
+  if(profile==='plus'&&['lsft','lctl','ralt'].includes(layer)){
+    for(const k of layout.plus.singleEdits)mapped[k]='拦截'
+  }
   useEffect(()=>{
     const tray=box.current
     if(!tray||!nextKey||!guiding)return
@@ -112,10 +114,11 @@ function details(k:string,profile:Profile):Detail[]{
   const output=layers.tab[k]
   if(output?.startsWith('F'))return [
     [['tab',k],output],
-    [['tab','lctl',k],pretty(layers.lctl[k])+(plus?' · 保留 Ctrl':' · 去掉 Ctrl')]
+    [['tab','lctl',k],pretty(layers.lctl[k])+' · 去掉 Ctrl']
   ]
   if(plus&&k in newKeys){
     const list:Detail[]=[[['tab',k],newKeys[k]+(output&&![';',"'"].includes(k)?' · '+pretty(output):'')]]
+    if(isEdit(k))list.push([['tab','lsft',k],'已拦截 · 请松开额外修饰键'])
     if(['n','m'].includes(k))for(const state of ['d','s'])list.push([['tab',state,k],(state==='s'?'点 S 后选词':'按住 D 选词')+' · '+pretty(layers[state][k])])
     if(k in layerNames)for(const dir of ['h','l','i','o'])list.push([['tab',k,dir],(k==='s'?'点 S 后 ':'')+pretty(layers[k][dir])])
     return list
@@ -143,7 +146,8 @@ export function Explore({open,profile}:{profile:Profile,open:(i:number)=>void}){
   const info=describe(active)
   const lesson=plus?(plusLesson[active]??(active in layout.layers.lsft?plusLesson[layer]:undefined)??keyLesson[active]):keyLesson[active]
   const isFunction=nav[active]?.startsWith('F')
-  const compare=isFunction?'按住 Tab 和 Ctrl 再点 '+label(active)+'，基础版输出 '+pretty(mappings('basic').lctl[active])+'，增强版输出 '+pretty(mappings('plus').lctl[active])+'。仅预览，请勿在浏览器尝试。'
+  const compare=isFunction?'两版都只输出 '+pretty(mappings(profile).lctl[active])+'，不附加修饰键。功能键可能触发浏览器操作，请只在屏幕上预览。'
+    :plus&&waitsForRelease(active)?'刚按 Tab 时，先松开 Tab 会保留普通输入。先松开 '+label(active)+' 可进入导航层。'+(isEdit(active)?'按住只执行一次。额外按住 Shift、Ctrl、Alt、Win 或 CapsLock 时会拦截这次编辑。':'')
     :active in newKeys?'基础版没有此 Tab 组合。增强版支持'+newKeys[active]+'。':''
   return <article className="other explore">
     <div className="split wrap"><h1>键位探索</h1>

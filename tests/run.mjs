@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import { loadSimulator, profiles, readLayout } from '../scripts/read-layout.mjs';
+import { safetyCases } from './safety.mjs';
 
 const engine = await loadSimulator();
 const modifiers = ['LCtrl','RCtrl','LShift','RShift','LAlt','RAlt','LGui','RGui'];
@@ -51,21 +52,22 @@ function keydowns(trace) {
   return presses.join(' ') || 'none';
 }
 
+const allCases = [...cases, ...safetyCases()];
 for (const name of Object.keys(profiles)) {
   const config = readLayout(name);
   const status = engine.check_config(config);
   assert.match(status, /Config is good!/, status);
-  const tests = cases.filter(c => c.profile === 'both' || c.profile === name);
+  const tests = allCases.filter(c => c.profile === 'both' || c.profile === name);
   assert(tests.length > 0, 'No test cases for ' + name);
   let passed = 0;
   for (const test of tests) {
     try {
-      const result = keydowns(engine.simulate(config, timeline(test.input)));
+      const result = keydowns(engine.simulate(config, test.raw ? test.input : timeline(test.input)));
       assert.equal(result, test.expected);
       passed++;
     } catch (e) {
       process.exitCode = 1;
-      console.error(name, test.group, 'cases.txt:' + test.line, test.input, e.message);
+      console.error(name, test.group, test.line === 'generated' ? 'generated' : 'cases.txt:' + test.line, test.input, e.message);
     }
   }
   console.log(name, passed + '/' + tests.length);

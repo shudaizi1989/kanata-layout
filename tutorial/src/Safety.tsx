@@ -1,0 +1,81 @@
+import {useState} from 'react'
+import {ArrowRight,Check,CheckCircle2,Lightbulb,RotateCcw} from 'lucide-react'
+import {label} from './engine'
+import layout from './layout.json'
+
+type Exercise={
+  title:string, question:string, duration:number, spans:[string,number,number][],
+  options:[string,string],answer:number,why:string
+}
+const drills:Exercise[]=[
+  {
+    title:'快速输入',question:'Tab 和 N 短暂重叠，先松开 Tab。会输入什么？',
+    duration:200,spans:[['tab',0,100],['n',50,150]],
+    options:['Tab 和字母 n','向左跳一个词'],answer:0,
+    why:'这时还没进入导航层。先松开 Tab 会保留普通输入。先松开 N，或按住 Tab 超过约 '+layout.plus.holdMs+' 毫秒，就能按词移动。'
+  },
+  {
+    title:'长按编辑',question:'进入导航层后按住分号键一秒，会退格几次？',
+    duration:1600,spans:[['tab',0,1500],[';',400,1400]],
+    options:['持续退格','只退格一次'],answer:1,
+    why:'分号、单引号和 Z、X、C、V 都是按一次执行一次。再按一次才能再次编辑。方向键、按词移动和实体退格键仍可长按重复。'
+  },
+  {
+    title:'修饰键冲突',question:'按住 Tab 和左 Shift 时，误碰了单引号键。会发生什么？',
+    duration:500,spans:[['tab',0,460],['lsft',85,380],["'",190,280]],
+    options:['执行向右删除','拦截这次编辑'],answer:1,
+    why:'额外按住 Shift、Ctrl、Alt、Win 或映射为 Ctrl 的 CapsLock 时，六个编辑键都不输出。松开修饰键后重新按一次即可。D、F、S 不影响编辑。'
+  },
+  {
+    title:'松开复位',question:'第一次用 S 连续选择。松开 Tab 后，再按 Tab 和 L 会怎样？',
+    duration:800,spans:[['tab',0,350],['tab',460,740],['s',60,140],['l',210,290],['l',540,620]],
+    options:['输出普通右方向键','继续向右扩选'],answer:0,
+    why:'松开 Tab 就会关闭连续选择。已有选区由应用保留，下次进入导航层时，L 不再带 Shift。也可以在同一次按住 Tab 时再点 S 关闭。'
+  }
+]
+function Timeline({drill}:{drill:Exercise}){
+  const {spans,duration}=drill
+  const keys=[...new Set(spans.map(([k])=>k))]
+  const at=(time:number)=>time*100/duration+'%'
+  return <div className="timeline" role="img" aria-label={spans.map(([k,a,b])=>label(k)+' 从 '+a+' 到 '+b+' 毫秒').join('，')}>
+    <div className="scale"><span>0</span><span>{duration/2}</span><span>{duration} ms</span></div>
+    {keys.map(k=><div className="stroke" key={k}>
+      <b>{k==="'"?'单引号':k===';'?'分号':label(k)}</b><div>{spans.filter(([key])=>key===k).map(([,a,b])=>
+        <i key={a} style={{left:at(a),width:at(b-a)}}/>)}</div>
+    </div>)}
+  </div>
+}
+export function Safety({resume}:{resume:()=>void}){
+  const [index,setIndex]=useState(0)
+  const [choices,setChoices]=useState<number[]>([])
+  const drill=drills[index],choice=choices[index],correct=choice===drill.answer
+  const finished=drills.every((d,i)=>choices[i]===d.answer)
+  const next=drills.findIndex((d,i)=>i>index&&choices[i]!==d.answer)
+  return <article className="other safety">
+    <h1>安全练习</h1>
+    <p>看图判断按键结果，点击选项作答。无需按实体组合键，练习不计入课程进度。</p>
+    <div className="layers" role="group" aria-label="选择练习">
+      {drills.map((d,i)=><button key={d.title} aria-pressed={index===i} onClick={()=>setIndex(i)}>
+        {choices[i]===d.answer?<Check aria-label="已答对"/>:<span>{i+1}</span>}{d.title}
+      </button>)}
+    </div>
+    <section className="challenge">
+      <h2>{drill.question}</h2>
+      <p>从左到右读图，色条的起点是按下，终点是松开。</p>
+      <Timeline key={index} drill={drill}/>
+      <div className="answers">{drill.options.map((text,i)=>
+        <button key={text} aria-pressed={choice===i} className={'outline '+(correct?'right':'retry')}
+          onClick={()=>setChoices(old=>{const a=old.slice();a[index]=i;return a})}>{text}</button>
+      )}</div>
+      <div role="status" className="explain">
+        {choice!==undefined&&<><b>{correct?<CheckCircle2/>:<Lightbulb/>}{correct?'答对了':'再试一次'}</b>{drill.why}</>}
+      </div>
+    </section>
+    <div className="split wrap">
+      <button className="quiet" onClick={()=>{setChoices([]);setIndex(0)}}><RotateCcw/>重新练习</button>
+      <button className="primary" disabled={!correct} onClick={()=>finished?resume():setIndex(next<0?drills.findIndex((d,i)=>choices[i]!==d.answer):next)}>
+        {finished?'返回课程':'下一题'}<ArrowRight/>
+      </button>
+    </div>
+  </article>
+}
