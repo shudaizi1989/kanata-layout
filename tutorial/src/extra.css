@@ -139,3 +139,75 @@ dialog::backdrop{background:#080a10ae}
   .practice .key.mapped.wide:not(.space){font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Profiles, lesson state and the task-local clipboard */
+.brand small{font:600 .78rem var(--mono);color:var(--accent);letter-spacing:0;align-self:center;margin-left:-4px}
+.chapter button small{color:var(--muted);font-size:.75rem;font-weight:400;margin-left:-4px}
+.switch.versions{margin-right:6px}
+.versions button{width:66px}
+.stepno{font:600 .87rem var(--mono);color:var(--muted);white-space:nowrap;padding-right:9px;border-right:1px solid var(--control)}
+.selectOn{font-size:.9rem;font-weight:550;color:var(--purple)}
+.clip{display:flex;align-items:center;gap:15px;border-top:1px solid var(--line);padding:9px 22px;color:var(--muted);font-size:.85rem}
+.clip code{color:var(--accent);font:500 1rem var(--mono);white-space:pre;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.clip span{white-space:nowrap}
+.trackStats{display:flex;gap:12px 28px;flex-wrap:wrap;color:var(--dim);margin-top:22px}
+.trackStats b{font:550 1.12rem var(--mono);color:var(--accent);margin-left:6px}
+.plusJump{margin-top:15px}
+.compare{border-top:1px solid var(--line);padding-top:12px}
+.detailgrid>div{gap:8px}
+.key.homing.mapped:after{left:14%;width:12%}
+.keyboard .key[data-key=f].mapped:after{display:none}
+@media(max-width:1200px){
+  .chapter button{gap:8px;padding-inline:9px}
+  .brand{gap:8px;padding-inline:20px}
+}
+@media(max-width:1190px){
+  .crumbs>b,.crumbs>svg:first-of-type{display:none}
+}
+@media(max-width:820px){
+  .crumbs>span,.crumbs>svg{display:none}
+}
+@media(max-width:760px){
+  .versions button{width:48px}
+  .clip{padding:8px 14px;font-size:.79rem;gap:10px}
+  .stepno{font-size:.8rem;padding-right:6px}
+  .coach{flex-wrap:wrap}
+  .coach>.quiet{margin-left:auto}
+  .boardbar:has(.selectOn) .legend{display:none}
+  .brand{padding-inline:15px}
+  .boardbar{min-height:34px}
+  .detailgrid{grid-template-columns:1fr}
+}
+@media(max-width:550px){
+  header{height:auto;min-height:58px;padding-inline:10px;gap:2px}
+  .crumbs .icon{margin:0}
+  .crumbs strong{display:none}
+  .switch,.switch.versions{margin-right:4px}
+  .switch button{height:29px}
+  .stepno{display:none}
+}
+@media(max-width:359px){
+  header{padding-inline:5px}
+  .switch button{width:33px}
+  .versions button{width:44px}
+  .utilities .icon{width:27px}
+  .legend{gap:6px}
+}
+
+@media(min-width:761px) and (min-height:826px) and (max-height:908px){
+  .practice{padding-block:17px 8px}
+  .practice footer{margin-top:13px;padding-top:10px}
+  .practice .editor{margin-top:13px}
+  .practice .writing{min-height:80px;padding-block:10px 4px}
+  .practice .keyboard{--unit:6.3vh}
+}
+@media(min-width:761px) and (max-height:780px){
+  .practice{padding-bottom:5px}
+  .practice .clip{padding-block:6px}
+  .practice .keyboard{--unit:6.1vh}
+  .practice .underboard{margin-top:5px}
+}
+@media(min-width:761px) and (max-height:739px){
+  .practice .coach{min-height:42px;padding-block:3px}
+  .practice .writing{min-height:64px;padding-block:5px 1px}
+}

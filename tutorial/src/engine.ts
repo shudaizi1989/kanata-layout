@@ -1,12 +1,13 @@
-import {nav, type Task} from './lessons'
+import {bindings,nav, type Profile, type Task} from './lessons'
 
-export type Doc={text:string, anchor:number, head:number, caps:boolean}
+type Snapshot={text:string,anchor:number,head:number}
+export type Doc=Snapshot & {caps:boolean,clip:string,undo?:Snapshot[]}
 export function startDoc(s:string):Doc{
   const head=s.indexOf('|')
-  return {text:s.replace('|',''),anchor:head,head,caps:false}
+  return {text:s.replace('|',''),anchor:head,head,caps:false,clip:''}
 }
 export function same(a:Doc,b:Doc){
-  return a.text===b.text && a.head===b.head && a.anchor===b.anchor && a.caps===b.caps
+  return a.text===b.text && a.head===b.head && a.anchor===b.anchor && a.caps===b.caps && a.clip===b.clip
 }
 export const range=(s:Doc)=>[Math.min(s.head,s.anchor),Math.max(s.head,s.anchor)]
 export function insert(s:Doc,text:string){
@@ -14,15 +15,51 @@ export function insert(s:Doc,text:string){
   const head=a+text.length
   return {...s,text:s.text.slice(0,a)+text+s.text.slice(b),anchor:head,head}
 }
+// Distinct gestures can have identical output. Only the simulator can tell them apart.
+const equivalents:Record<string,string>={
+  pickRight:'wordSelect',eraseLeft:'back',eraseRight:'delete',n:'wordLeft',m:'wordRight'
+}
+export function outputOf(action:string):string{
+  if(!/^(df?|sf?|f)[hjkluiopnm]$/.test(action))return equivalents[action]||action
+  const extend=/^[ds]/.test(action)
+  const key=action.at(-1)!
+  if(key==='n'||key==='m'||action.includes('f')){
+    if(key==='h'||key==='n')return extend?'pickLeft':'wordLeft'
+    if(key==='l'||key==='m')return extend?'wordSelect':'wordRight'
+    return (extend?'^+':'^')+key
+  }
+  return (extend?'+':'')+key
+}
 export function apply(s:Doc,action:string):Doc{
+  if(action==='undoCut'){
+    const prev=s.undo?.at(-1)
+    return prev?{...s,...prev,undo:s.undo!.slice(0,-1)}:s
+  }
+  const result=edit(s,outputOf(action))
+  if(result.text===s.text)return result
+  const {text,head,anchor}=s
+  return {...result,undo:[...(s.undo||[]).slice(-49),{text,head,anchor}]}
+}
+function edit(s:Doc,action:string):Doc{
   const {text,head}=s
   const [a,b]=range(s)
   const start=text.slice(0,head).lastIndexOf('\n')+1
   const end=(text+'\n').indexOf('\n',head)
-  const selecting=action.startsWith('+')||action==='wordSelect'
-  const motion=nav[action.replace(/^\+/,'')]
+  const selecting=action.includes('+')||action==='wordSelect'||action==='pickLeft'
+  const motion=nav[action.replace(/^[+^]+/,'')]
   let dest=head
   switch(action){
+    case 'copy':return a===b?s:{...s,clip:text.slice(a,b)}
+    case 'cut':return a===b?s:insert({...s,clip:text.slice(a,b)},'')
+    case 'paste':return s.clip?insert(s,s.clip):s
+    case 'wordLeft':
+    case 'pickLeft':dest-=text.slice(0,head).match(/\S*\s*$/)?.[0].length||0;break
+    case 'wordRight':
+    case 'wordSelect':dest+=text.slice(head).match(/^\S*\s*/)?.[0].length||0;break
+    case '^i':case '^+i':case '^u':case '^+u':dest=0;break
+    case '^o':case '^+o':case '^p':case '^+p':dest=text.length;break
+    case '^k':case '^+k':dest=start===head?text.slice(0,Math.max(0,start-1)).lastIndexOf('\n')+1:start;break
+    case '^j':case '^+j':dest=end+1;break
     case 'selectAll':return {...s,anchor:0,head:text.length}
     case 'case':return {...s,caps:!s.caps}
     case 'indent':return insert(s,'\t')
@@ -32,7 +69,6 @@ export function apply(s:Doc,action:string):Doc{
     case 'back':return insert({...s,anchor:b===a?Math.max(0,a-1):a,head:b},'')
     case 'enter':return insert(s,'\n')
     case 'breakLine':return insert({...s,anchor:end,head:end},'\n')
-    case 'wordSelect':dest+=text.slice(head).match(/^\S*\s*/)?.[0].length||0;break
     default:
       if(action.startsWith('text:'))return insert(s,action.slice(5))
       if(motion==='Left')dest=a!==b&&!selecting?a:head-1
@@ -55,9 +91,10 @@ export function route(t:Task){
   return states
 }
 export function match(s:Doc,goal:Doc){
-  return s.text===goal.text&&s.caps===goal.caps&&range(s).join()===range(goal).join()
+  return s.text===goal.text&&s.caps===goal.caps&&(!goal.clip||s.clip===goal.clip)&&range(s).join()===range(goal).join()
 }
 export function feedback(doc:Doc,target:Doc,action:string){
+  if(target.clip&&doc.clip!==target.clip)return '练习剪贴板里还没有目标文字。检查选区，再复制或剪切。'
   if(doc.text!==target.text)return '文字有变化。可以撤销一步，或重置后再试。'
   if(doc.anchor!==doc.head && target.anchor!==target.head){
     const n=Math.abs(doc.anchor-doc.head)-Math.abs(target.anchor-target.head)
@@ -73,13 +110,26 @@ export function feedback(doc:Doc,target:Doc,action:string){
 export const labels:Record<string,string>={tab:'Tab',caps:'CapsLock',lsft:'左 Shift',rsft:'右 Shift',lctl:'Ctrl',rctl:'右 Ctrl',lalt:'Alt',ralt:'右 Alt',spc:'空格',bspc:'Backspace',ret:'Enter',win:'Win',menu:'Menu',esc:'Esc'}
 export function label(key:string){return labels[key]??key.toUpperCase()}
 export const modifiers=['tab','caps','lctl','lsft','rsft','rctl','ralt']
-export function chord(held:string[],key:string){
+export function navLayer(held:string[]){
+  const select=held.includes('s')?'s':held.includes('d')?'d':''
+  const fast=held.includes('f')?'f':''
+  if(select||fast)return select+fast
+  const shift=held.includes('lsft')||held.includes('rsft')
+  const ctrl=held.some(k=>['caps','lctl','rctl'].includes(k))
+  return held.includes('ralt')||ctrl&&shift?'ralt':shift?'lsft':ctrl?'lctl':'tab'
+}
+export function chord(held:string[],key:string,profile:Profile='basic'){
   const shift=held.includes('lsft')||held.includes('rsft')||held.includes('ralt')
   const ctrl=held.some(k=>['caps','lctl','rctl','ralt'].includes(k))
+  if(profile==='plus'&&held.includes('tab')){
+    const state=navLayer(held)
+    if(['d','f','df','s','sf'].includes(state)&&'hjkluiopnm'.includes(key)&&key.length===1)return state+key
+    if(bindings[key])return bindings[key]
+  }
   if(held.includes('tab')&&nav[key]){
     if(key==='spc')return 'breakLine'
-    if(ctrl)return shift&&key==='l'?'wordSelect':'unsupported'
     if(nav[key].startsWith('F'))return 'function'
+    if(ctrl)return outputOf((shift?'df':'f')+key)
     return (shift?'+':'')+key
   }
   if(key==='spc'&&ctrl&&!shift)return 'case'
@@ -96,13 +146,14 @@ export function chord(held:string[],key:string){
 export const outputs:Record<string,string>={ArrowLeft:'Left',ArrowRight:'Right',ArrowUp:'Up',ArrowDown:'Down',Home:'Home',End:'End',PageUp:'PgUp',PageDown:'PgDown'}
 export function systemAction(key:string,ctrl:boolean,shift:boolean){
   if(key==='CapsLock')return 'case'
+  const k=Object.keys(nav).find(k=>nav[k]===outputs[key])
   if(ctrl){
-    if(shift&&key==='ArrowRight')return 'wordSelect'
+    if(k)return outputOf((shift?'df':'f')+k)
+    if(!shift&&'cxvz'.includes(key.toLowerCase())&&key.length===1)return bindings[key.toLowerCase()]
     if(!shift&&key.toLowerCase()==='a')return 'selectAll'
     if(!shift&&key===' ')return 'case'
     return ''
   }
-  const k=Object.keys(nav).find(k=>nav[k]===outputs[key])
   if(k)return (shift?'+':'')+k
   return ({Tab:'indent',Delete:'delete',Backspace:'back',Enter:'enter'} as Record<string,string>)[key]??''
 }

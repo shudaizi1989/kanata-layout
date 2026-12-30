@@ -1,7 +1,7 @@
 {
   "name": "kanata-lab",
   "private": true,
-  "version": "0.1.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "layout": "node ../tests/run.mjs && node scripts/layout.mjs",
