@@ -56,8 +56,8 @@ export function safetyCases() {
   for (const a of deferred) {
     for (const b of [...Object.keys(arrows),'spc',...'abegqrtwy',...deferred]) {
       if (a === b) continue;
-      const shortcut = 'dfs'.includes(a) && (arrows[b] || b === 'spc');
-      const expected = shortcut ? (b === 'spc' ? 'End Enter' : (a==='f'?'LCtrl+':'LShift+')+arrows[b])
+      const shortcut = 'dfs'.includes(a) && arrows[b];
+      const expected = shortcut ? (a==='f'?'LCtrl+':'LShift+')+arrows[b]
         : 'Tab '+typed(a)+' '+typed(b);
       add('triple', `+tab +${a} +${b} -tab -${a} -${b}`, expected);
     }
@@ -86,6 +86,36 @@ export function safetyCases() {
       ms<=240?'Tab V Space':'LCtrl+V','plus',true);
     add('paste-time', `d:tab t:60 d:v t:45 u:v t:${ms} d:spc t:20 u:spc t:30 u:tab t:500`,
       'LCtrl+V','plus',true);
+  }
+  // While D/F/S are queued, both the Tab and the original keys must survive any release order.
+  const sensitive = {...row,spc:'Space',...Object.fromEntries(Object.keys(edits).map(k=>[k,typed(k)]))};
+  const actions = {...edits,spc:'End Enter',...Object.fromEntries([...'1234567890-='].map((k,i)=>[k,'F'+(i+1)]))};
+  for (const a of 'dfs') {
+    for (const [b,name] of Object.entries(sensitive)) {
+      for (const order of [[a,b,'tab'],[b,a,'tab'],['tab',b,a],[a,'tab',b],[b,'tab',a],['tab',a,b]]) {
+        if (!(b in row) && order[0]==='tab' && order[1]===a) continue; // already covered by triple
+        add('prefix', `+tab +${a} +${b} -${order.join(' -')}`, 'Tab '+typed(a)+' '+name);
+      }
+      // The modifier was already consumed. Check both the blocked action and its recovery.
+      for (const gap of [1,2,5,10,25,60,120,180]) {
+        add('prepare-gap', `d:tab t:40 d:${a} t:40 u:${a} t:${gap} d:${b} t:25 u:${b} t:30 u:tab t:500`,
+          'none','plus',true);
+      }
+      add('ready', `+tab ${a} h ${b} -tab`, (a==='s'?'LShift+':'')+'Left '+actions[b]);
+    }
+  }
+  const moves = {...arrows,n:'LCtrl+Left',m:'LCtrl+Right',',':'LCtrl+LShift+Left','.':'LCtrl+LShift+Right'};
+  for (const [k,out] of Object.entries(edits)) {
+    for (const [move,dir] of Object.entries(moves)) {
+      add('newline', `+tab ${k} spc ${move} spc -tab`, out+' '+dir+(k==='v'?'':' End Enter'));
+    }
+    for (const ms of [1,2,5,10,25,60,120,180,300,500]) {
+      const start = `d:tab t:40 d:${k} t:40 u:${k} t:${ms} `;
+      const space = 'd:spc t:25 u:spc t:10 u:tab t:500';
+      add('edit-gap',start+space,out,'plus',true);
+      add('edit-move',start+'d:j t:1 u:j t:1 '+space,out+' Down'+(k==='v'?'':' End Enter'),'plus',true);
+      add('edit-reset',start+'u:tab t:1 d:tab t:2 '+space,out+' End Enter','plus',true);
+    }
   }
   return cases;
 }

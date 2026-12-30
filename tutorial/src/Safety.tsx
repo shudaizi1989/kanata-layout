@@ -24,7 +24,7 @@ const drills:Exercise[]=[
     title:'修饰键冲突',question:'按住 Tab 和左 Shift 时，误碰了单引号键。会发生什么？',
     duration:500,spans:[['tab',0,460],['lsft',85,380],["'",190,280]],
     options:['执行向右删除','拦截这次编辑'],answer:1,
-    why:'额外按住 Shift、Ctrl、Alt、Win 或映射为 Ctrl 的 CapsLock 时，六个编辑键都不输出。松开修饰键后重新按一次即可。D、F、S 不影响编辑。'
+    why:'额外按住 Shift、Ctrl、Alt、Win 或映射为 Ctrl 的 CapsLock 时，六个编辑键都不输出。松开修饰键后重新按一次即可。已移动或选词后，D、F、S 不会拦截编辑。'
   },
   {
     title:'松开复位',question:'第一次用 S 连续选择。松开 Tab 后，再按 Tab 和 L 会怎样？',
@@ -54,7 +54,31 @@ const drills:Exercise[]=[
     title:'切回打字',question:'用 D 和 I 选到行首后，松开 Tab 再输入 d、i。会发生什么？',
     duration:600,spans:[['tab',0,260],['d',50,210],['i',100,165],['d',340,420],['i',450,530]],
     options:['输入 di 替换选区','再次选到行首'],answer:0,
-    why:'按住 Tab 和 D 再按 I 会立即扩选。D、F、S 保留快捷键优先。缩进后要输入 di、fo 或 sh，请先松开 Tab。'
+    why:'按住 Tab 和 D 再按 I 会立即扩选。D、F、S 配合方向键时，导航优先。缩进后要输入 di、fo 或 sh，请先松开 Tab。'
+  },
+  {
+    title:'空格重叠',question:'刚按下 Tab 和 D，两个键都没松就按了空格。会换行吗？',
+    duration:240,spans:[['tab',0,150],['d',40,180],['spc',90,210]],
+    options:['在行尾换行','输出 Tab、d 和空格'],answer:1,
+    why:'此时还没开始移动。D、F、S 和空格重叠时会保留原按键。想直接在行尾换行，只需按 Tab 和空格。'
+  },
+  {
+    title:'准备导航',question:'按住 Tab，点完 F 后再点单引号和 5，会发生什么？',
+    duration:500,spans:[['tab',0,460],['f',40,110],["'",160,220],['5',270,350]],
+    options:['既不删除，也不触发 F5','先删除，再触发 F5'],answer:0,
+    why:'F 已松开，但还没移动。空格、编辑键和数字行暂时无效。点方向键或选词即可继续，也可以松开 Tab 重新开始。'
+  },
+  {
+    title:'编辑后换行',question:'按住 Tab，点 X 剪切选区，再连点两次空格。会换行几次？',
+    duration:600,spans:[['tab',0,560],['x',70,155],['spc',220,290],['spc',380,460]],
+    options:['换行两次','一次也不会'],answer:1,
+    why:'剪切、复制、撤销或删除后，自动换行暂停。多按几次空格或等一会儿都不会恢复，实体 Enter 仍有效。'
+  },
+  {
+    title:'移动后恢复',question:'按住 Tab，点 C 复制选区，点 J 后再按空格。会怎样？',
+    duration:600,spans:[['tab',0,560],['c',50,130],['j',210,290],['spc',370,460]],
+    options:['下移一行，在行尾换行','只下移，不换行'],answer:0,
+    why:'新按下的 J 恢复了换行。按住方向键产生的重复移动不算。若本轮用过 V 粘贴，仍需松开 Tab 再按 Tab 和空格。'
   }
 ]
 function Timeline({drill}:{drill:Exercise}){
@@ -77,7 +101,7 @@ export function Safety({resume}:{resume:()=>void}){
   const next=drills.findIndex((d,i)=>i>index&&choices[i]!==d.answer)
   return <article className="other safety">
     <div className="split wrap"><h1>安全练习</h1><span className="drillCount" aria-live="polite">已答对 {drills.filter((d,i)=>choices[i]===d.answer).length} / {drills.length} 题</span></div>
-    <p>看图选择答案。无需按实体组合键，这 8 题不计入课程进度。</p>
+    <p>看图选择答案。无需按实体组合键，这 {drills.length} 题不计入课程进度。</p>
     <div className="layers" role="group" aria-label="选择练习">
       {drills.map((d,i)=><button key={d.title} aria-pressed={index===i} onClick={()=>setIndex(i)}>
         {choices[i]===d.answer?<Check aria-label="已答对"/>:<span>{i+1}</span>}{d.title}

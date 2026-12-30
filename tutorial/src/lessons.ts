@@ -133,7 +133,7 @@ export const groups = [
   lesson('向两侧删除','双向删除','按住 Tab，分号键向左删除，单引号键向右删除。先松开标点键，再松开 Tab。每按一次只删一次。',
     task('Kanx|yata','先删掉左边的 x，再删掉右边的 y，得到 Kanata。','eraseLeft eraseRight','xy'),
     task('Key|__map','删去两个下划线，得到 Keymap。','eraseRight eraseRight','__')),
-  lesson('把单词复制到新行','综合编辑','先选词并复制，再向下移动一行。用 Tab 加空格在行尾换行，最后粘贴到新行。',
+  lesson('把单词复制到新行','综合编辑','一直按住 Tab，选词并复制。点 J 下移一行，恢复自动换行。点空格在行尾换行，再点 V 粘贴。',
     task('Learn Kanata|\nPractice daily','保留原文，把 Kanata 复制到第三行。','pickLeft copy j breakLine paste','Kanata'),
     task('Keep typing|\nStay focused','把 typing 复制到新的第三行，前两行不变。','pickLeft copy j breakLine paste','typing'))
  ]

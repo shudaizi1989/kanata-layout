@@ -245,3 +245,40 @@ plus | select-edit | +tab +. +x -x -. z -tab | LCtrl+LShift+Right LCtrl+X LCtrl+
 plus | select-edit | +tab +, +x +spc -tab -, -x -spc | Tab Comma X Space
 plus | paste | +tab +v +spc 350ms ~spc -v -tab -spc a | Tab V Space Space A
 plus | paste | +tab h +v +spc -tab -v -spc | Left LCtrl+V
+# A queued D/F/S prefix is only for navigation. Once consumed, block ambiguous actions until a move.
+plus | prefix | +tab +d +spc -tab -d -spc | Tab D Space
+plus | prefix | +tab +f +' -f -tab -' | Tab F Quote
+plus | prefix | +tab +s +x -x -s -tab | Tab S X
+plus | prefix | +tab +d +f 5 -f -d -tab | Tab D F Kb5
+plus | prefix | +tab +s +d +x -d -x -s -tab | Tab S D X
+plus | prefix | +tab +f +d +spc -f -d -spc -tab | Tab F D Space
+plus | prefix | +tab +d +f +s v -s -f -d -tab | Tab D F S V
+plus | prepare | +tab d spc x 5 spc -tab a | A
+plus | prepare | +tab f ' l spc -tab | Right End Enter
+plus | prepare | +tab s x 1 n c j spc -tab | LCtrl+LShift+Left LCtrl+C LShift+Down End Enter
+plus | prepare | +tab d +f x h -f x -tab | LCtrl+Left LCtrl+X
+plus | prepare | +tab +d 350ms spc 5 x l -d x -tab | LShift+Right LCtrl+X
+plus | prepare | +tab 350ms +d 5 spc x -d -tab | F5 End Enter LCtrl+X
+plus | prepare | +tab s 500ms +spc 450ms ~spc -spc -tab +tab spc -tab | End Enter
+plus | prepare | +tab s +x l 410ms ~x -x x -tab | LShift+Right LCtrl+X
+plus | prepare | +tab d +5 l 410ms ~5 -5 5 -tab | Right F5
+plus | prepare | +tab d +spc l 410ms ~spc -spc spc -tab | Right End Enter
+plus | prepare | +tab s -tab +lalt spc -lalt +tab spc -tab | LAlt+Space End Enter
+plus | ready | +tab h +d 5 x -d o spc -tab | Left F5 LCtrl+X End End Enter
+plus | ready | +tab +d +f l x -f -d -tab | LCtrl+LShift+Right LCtrl+X
+# A new movement restores newline after ordinary edits. A paste takes precedence for the whole Tab hold.
+plus | line | +tab , c j spc v -tab | LCtrl+LShift+Left LCtrl+C Down End Enter LCtrl+V
+plus | line | +tab x spc spc o spc -tab | LCtrl+X End End Enter
+plus | line | +tab ; spc ' spc c spc z spc x spc -tab | BSpace Delete LCtrl+C LCtrl+Z LCtrl+X
+plus | line | +tab c d f s 5 spc h spc -tab | LCtrl+C F5 LShift+Left End Enter
+plus | line | +tab +h x 400ms ~h -h spc h spc -tab | Left LCtrl+X Left Left End Enter
+plus | line | +tab c +spc j ~spc -spc spc -tab | LCtrl+C Down End Enter
+plus | line | +tab v h x o spc -tab +tab spc -tab | LCtrl+V Left LCtrl+X End End Enter
+plus | line | +tab c v o c j spc -tab | LCtrl+C LCtrl+V End LCtrl+C Down
+plus | line | +tab x spc ret -tab spc +lalt spc -lalt | LCtrl+X Enter Space LAlt+Space
+plus | line | +tab c -tab +tab spc -tab | LCtrl+C End Enter
+plus | prepare | +tab +d +lsft spc -lsft -d -tab | none
+plus | prepare | +tab +s +lctl 4 -lctl -s -tab | none
+plus | prepare | +tab +d +lalt 5 -lalt -d -tab | none
+plus | prepare | +tab +d +lsft -lsft x -d -tab | none
+plus | prepare | +tab +d +lsft l -lsft -d x -tab | LShift+Right LCtrl+X

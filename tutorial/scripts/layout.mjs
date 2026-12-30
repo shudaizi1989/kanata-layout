@@ -56,19 +56,27 @@ function readProfile(name) {
   layers.lctl = {...layers.lctl,...Object.fromEntries(fnKeys.map(k=>[k,play("+tab +lctl "+k+" -lctl -tab")]))}
   const tapKeys=clean.match(/\(tap-on-press\s+([^()]+)\)/)?.[1].trim().split(/\s+/)
   assert(tapKeys,"Check Tab tap-on-press group")
-  const deferred=[], singleEdits=[], rollKeys=[]
+  const deferred=[], singleEdits=[], rollKeys=[], prefixes=[]
   if(plus){
     const punctuation={",":"Comma",".":"Dot",";":"SColon","'":"Quote"}
     for(const key of [..."dfsnm,.zxcv;'"]){
       const roll=play("+tab +"+key+" -tab -"+key)
       assert.equal(roll,"Tab "+(punctuation[key]??key.toUpperCase()),"Check release order for "+key)
       deferred.push(key)
-      const overlap=play("+tab +"+key+" +spc -tab -"+key+" -spc")
-      if(overlap==="Tab "+(punctuation[key]??key.toUpperCase())+" Space")rollKeys.push(key)
-      else assert.equal(overlap,"End Enter","Unexpected space overlap with "+key)
+      const down="+tab +"+key+" +"
+      const up=" -tab -"+key+" -"
+      assert.equal(play(down+"spc"+up+"spc"),roll+" Space","Unexpected space overlap with "+key)
+      if(play(down+"h"+up+"h")===roll+" H")rollKeys.push(key)
+      else {
+        prefixes.push(key)
+        play("+tab "+key+" x 5 spc -tab",true)
+      }
     }
     for(const key of [..."zxcv;'"]){
       assert.equal(play("+tab +lsft "+key+" -lsft -tab"),"LShift","Check edit guard for "+key)
+      const output=nav[key]
+      assert.equal(play("+tab "+key+" spc -tab"),output,"Check edit + space: "+key)
+      assert.equal(play("+tab "+key+" j spc -tab"),output+" Down"+(key==="v"?"":" End Enter"))
       singleEdits.push(key)
     }
     for(const state of ["d","f","df","s","sf"]){
@@ -84,7 +92,7 @@ function readProfile(name) {
   }
   const hold = clean.match(/\(tap-hold-keys\s+0\s+(\d+)\s+tab\s+@navhold/)
   assert(hold,"Recheck the Tab threshold and the tap/hold lesson")
-  return {base,layers,tapKeys,deferred,singleEdits,rollKeys,holdMs:Number(hold[1]),hash:hash(config).slice(0,10)}
+  return {base,layers,tapKeys,deferred,singleEdits,rollKeys,prefixes,holdMs:Number(hold[1]),hash:hash(config).slice(0,10)}
 }
 const data = {...readProfile("basic"),plus:readProfile("plus")}
 const dir=new URL("../src/",import.meta.url)

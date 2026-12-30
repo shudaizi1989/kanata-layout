@@ -53,16 +53,16 @@ function keydowns(trace) {
 }
 
 // Simulator event times relative to the last deciding physical event, in ms.
-// Baselines from a001181. Detect accidental extra waiting as well as missing output.
+// Baselines from d53ecc6. Detect accidental extra waiting as well as missing output.
 function checkLatency(config) {
   const probes = [
-    ['H',      'd:tab t:60 d:h t:45 u:h t:20 u:tab',                 'Left',  60, 6],
-    ['DH',     'd:tab t:30 d:d t:30 d:h t:45 u:h t:20 u:d t:20 u:tab', 'Left',60, 7],
-    ['DFH',    'd:tab t:20 d:d t:20 d:f t:20 d:h t:45 u:h t:20 u:d t:20 u:f t:20 u:tab','Left',60,8],
-    ['Space',  'd:tab t:60 d:spc t:45 u:spc t:20 u:tab',             'Enter', 60,20],
-    ['V up',   'd:tab t:60 d:v t:45 u:v t:20 u:tab',                 'V',    105, 8],
+    ['H',      'd:tab t:60 d:h t:45 u:h t:20 u:tab',                 'Left',  60, 7],
+    ['DH',     'd:tab t:30 d:d t:30 d:h t:45 u:h t:20 u:d t:20 u:tab', 'Left',60, 8],
+    ['DFH',    'd:tab t:20 d:d t:20 d:f t:20 d:h t:45 u:h t:20 u:d t:20 u:f t:20 u:tab','Left',60,9],
+    ['Space',  'd:tab t:60 d:spc t:45 u:spc t:20 u:tab',             'Enter', 60,21],
+    ['V up',   'd:tab t:60 d:v t:45 u:v t:20 u:tab',                 'V',    105, 9],
     ['nav+V',  'd:tab t:60 d:h t:40 u:h t:40 d:v t:45 u:v t:20 u:tab','V', 140, 2],
-    ['nav+X',  'd:tab t:60 d:h t:40 u:h t:40 d:x t:45 u:x t:20 u:tab','X', 140, 2],
+    ['nav+X',  'd:tab t:60 d:h t:40 u:h t:40 d:x t:45 u:x t:20 u:tab','X', 140, 1],
   ];
   const times = probes.map(([name,input,key,start,baseline])=>{
     let elapsed = 0;
@@ -70,7 +70,7 @@ function checkLatency(config) {
       if (line.startsWith('t:')) elapsed += parseInt(line.slice(2),10);
       if (line.includes('(press)') && line.trimEnd().endsWith(' '+key)) {
         const ms = elapsed-start;
-        assert(ms>=0 && ms<=baseline+5, name+' latency: '+ms+' ms');
+        assert(ms>=0 && ms<=baseline+2, name+' latency: '+ms+' ms');
         return name+'='+ms;
       }
     }

@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {ArrowDown, ArrowLeft,ArrowRight,ArrowUp,CornerDownLeft,Search,X,ChevronRight,Keyboard as Board} from 'lucide-react'
 import {nav,type Profile} from './lessons'
-import {isEdit,label,waitsForRelease} from './engine'
+import {isEdit,label,waitsForRelease,tabGuard,type TabStage} from './engine'
 import layout from './layout.json'
 
 type Cap=string | [string,number]
@@ -40,8 +40,8 @@ export const mods=(k:string)=>['lsft','lctl','ralt','caps','rsft','rctl'].includ
 export function Combo({keys}:{keys:string[]}){
   return <span className="combo">{keys.map((k,i)=><span key={i}>{i>0&&<b>+</b>}<kbd className={k==='tab'?'amber':mods(k)||k in layerNames?'purple':'mint'}>{label(k)}</kbd></span>)}</span>
 }
-type Props={profile:Profile,target:string[],down:string[],held?:string[],press:(k:string)=>void, layer?:string,inspect?:(k:string)=>void,selected?:string}
-export function Keyboard({profile,target,down,held=[],press,layer='tab',inspect,selected}:Props){
+type Props={profile:Profile,target:string[],down:string[],held?:string[],stage?:TabStage,press:(k:string)=>void, layer?:string,inspect?:(k:string)=>void,selected?:string}
+export function Keyboard({profile,target,down,held=[],stage='waiting',press,layer='tab',inspect,selected}:Props){
   const box=useRef<HTMLDivElement>(null)
   const guiding=target.at(-1)
   const nextKey=target.find(k=>!held.includes(k))||guiding
@@ -69,13 +69,15 @@ export function Keyboard({profile,target,down,held=[],press,layer='tab',inspect,
         {r.map(c=>{
           const [k,w]=typeof c==='string'?[c,1]:c
           const hit=target.includes(k)
-          const extra=layer==='raw'?'':layer==='base'?base[k]:mapped[k]??(k==='tab'?'Nav':'')
+          const paused=profile==='plus'&&held.includes('tab')&&tabGuard(stage,k)
+          const extra=paused?'暂停':layer==='raw'?'':layer==='base'?base[k]:mapped[k]??(k==='tab'?'Nav':'')
           const Icon=arrows[extra]
           const cls=[k.length>1?'wide':'',k==='spc'?'space':'',k==='f'||k==='j'?'homing':'',extra?'mapped':'',
            held.includes(k)&&k in layerNames?'modifier':hit?(guiding===k?'strike':k==='tab'?'hold':'modifier'):'',down.includes(k)?'pressed':'',selected===k?'chosen':''].join(' ')
           const name=label(k==='win2'?'win':k)
           return <div className="slot" key={k} style={{flex:w}}>
             <button aria-label={name} aria-pressed={down.includes(k)} data-key={k} data-held={held.includes(k)?'yes':'no'}
+              aria-description={paused?'此键暂时受保护':undefined}
               className={'key '+cls} onMouseDown={e=>e.preventDefault()}
               onClick={()=>press(k)} onMouseEnter={()=>inspect?.(k)} onFocus={()=>inspect?.(k)}
               title={name+(extra?' · '+(meanings[extra]||pretty(extra)):'')}>
@@ -146,9 +148,9 @@ export function Explore({open,profile}:{profile:Profile,open:(i:number)=>void}){
   const info=describe(active)
   const lesson=plus?(plusLesson[active]??(active in layout.layers.lsft?plusLesson[layer]:undefined)??keyLesson[active]):keyLesson[active]
   const isFunction=nav[active]?.startsWith('F')
-  const compare=isFunction?'两版都只输出 '+pretty(mappings(profile).lctl[active])+'，不附加修饰键。功能键可能触发浏览器操作，请只在屏幕上预览。'
-    :plus&&active==='spc'?'Tab 和空格通常会在行尾换行。刚用 V 粘贴过时，先松开 Tab，再按 Tab 和空格才能换行。':plus&&active==='v'?'保持 Tab，单独点 V 粘贴。若 V 和空格在进入导航层前重叠，会保留普通输入。粘贴后须重新按下 Tab 才能用空格换行。'
-    :plus&&waitsForRelease(active)?(isEdit(active)||'nm,.'.includes(active)?'刚按 Tab 时，先单独点一下 '+label(active)+' 确认操作。目标键和方向键重叠时优先保留普通输入。':'按住 Tab 和 '+label(active)+'，再按方向键会立即导航。要输入普通字母，先松开 Tab。')+(isEdit(active)?'按住只执行一次。额外按住 Shift、Ctrl、Alt、Win 或 CapsLock 时会拦截这次编辑。':'')
+  const compare=isFunction?'两版都只输出 '+pretty(mappings(profile).lctl[active])+'，不附加修饰键。'+(plus?'先点 D、F 或 S 时，请先移动或选词，再用数字行。':'')+'功能键可能触发浏览器操作，请只在屏幕上预览。'
+    :plus&&active==='spc'?'Tab 和空格在行尾换行。点过 D、F、S 或做过普通编辑时，先移动或选词。粘贴后须松开 Tab，再按 Tab 和空格。':plus&&active==='v'?'保持 Tab，单独点 V 粘贴。若 V 和空格在进入导航层前重叠，会保留普通输入。粘贴后须重新按下 Tab 才能用空格换行。'
+    :plus&&waitsForRelease(active)?(isEdit(active)||'nm,.'.includes(active)?'刚按 Tab 时，先单独点一下 '+label(active)+' 确认操作。目标键和方向键重叠时优先保留普通输入。':'按住 Tab 和 '+label(active)+'，再按方向键会立即导航。移动或选词前，空格、编辑键和数字行受保护。要输入普通字母，先松开 Tab。')+(isEdit(active)?'长按只执行一次，有额外修饰键时会拦截。编辑后先移动或选词，才能用空格自动换行。':'')
     :active in newKeys?'基础版没有此 Tab 组合。增强版支持'+newKeys[active]+'。':''
   return <article className="other explore">
     <div className="split wrap"><h1>键位探索</h1>

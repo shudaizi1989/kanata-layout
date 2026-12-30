@@ -2,7 +2,7 @@ import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import type {KeyboardEvent} from 'react'
 import {ArrowRight,CheckCircle2,ChevronLeft,ChevronRight,ChevronDown,ChevronUp,Eye,EyeOff,FileText,Keyboard as Board,Lightbulb,Pause,Play,RotateCcw,Square,Undo2} from 'lucide-react'
 import {lessons,gesture,type Profile} from './lessons'
-import {enterCommand,chord,isEdit,isTypingRoll,waitsForRelease,navLayer,outputOf,modifiers,feedback,range,match,apply,route,same,systemAction,label,type Doc} from './engine'
+import {enterCommand,chord,isEdit,isPrefix,nextTabStage,type TabStage,isTypingRoll,waitsForRelease,navLayer,outputOf,modifiers,feedback,range,match,apply,route,same,systemAction,label,type Doc} from './engine'
 import {Keyboard,Combo} from './Keyboard'
 import layout from './layout.json'
 
@@ -33,7 +33,12 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
   const clock=useRef(0),time=useRef(0),flashId=useRef(0),prefersIME=useRef(false)
   const physicalHeld=useRef(new Set<string>()),tabTime=useRef(0),tabUsed=useRef(false)
   const pending=useRef<{keys:string[],timer:number}|null>(null)
-  const pasted=useRef(false)
+  // Resolve bursts from the same key event synchronously, then display the final stage.
+  const stage=useRef<TabStage>('waiting')
+  const [displayStage,showStage]=useState<TabStage>('waiting')
+  function setStage(next:TabStage){
+    if(stage.current!==next){stage.current=next;showStage(next)}
+  }
   const noRepeat=useRef(new Set<string>())
   const inDemo=demo>=0, done=frame.step===total
   const pos=inDemo?Math.min(total,Math.floor((demo+1)/2)):frame.step
@@ -57,7 +62,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
   }
   function clearKeys(){
     cancelPending()
-    pasted.current=false
+    setStage('waiting')
     clearTimeout(flashId.current);physicalHeld.current.clear();noRepeat.current.clear(); setHeld([]);setFlash([]);tabTime.current=0;tabUsed.current=false
   }
   function startClock(){if(!clock.current&&!document.hidden)clock.current=performance.now()}
@@ -153,7 +158,12 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
     if(action==='pasteGuard'){
       setBad(false);setMsg('已保护本次粘贴。请松开 Tab，再按 Tab 和空格换行。');return
     }
-    if(plus&&action==='paste'&&pressed.includes('v'))pasted.current=true
+    if(action==='prefixGuard'){
+      setBad(false);setMsg('D、F、S 只准备导航。请先移动或选词，也可以松开 Tab 再用快捷键。');return
+    }
+    if(action==='editGuard'){
+      setBad(false);setMsg('编辑后暂停换行。先点方向键或选词，或松开 Tab 再按 Tab 和空格。');return
+    }
     if(action==='blocked'){error('已拦截编辑。请松开额外的修饰键，重新按一次编辑键。');return}
     const frame=latest.current
     if(!editing&&['copy','cut','paste','undoCut'].includes(action)){
@@ -170,7 +180,15 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
     commit(apply(frame.doc,action),action,assisted)
   }
   function localMod(k:string,keys:string[]){
-    return plus&&keys.includes('tab')&&['d','f','s'].includes(k)
+    return plus&&keys.includes('tab')&&isPrefix(k)
+  }
+  function simulate(heldKeys:string[],key:string,repeat=false){
+    const action=chord(heldKeys,key,profile,stage.current)
+    if(plus&&heldKeys.includes('tab')){
+      setStage(nextTabStage(stage.current,key,action,repeat))
+      if(action.endsWith('Guard')&&physicalHeld.current.has('tab'))noRepeat.current.add(key)
+    }
+    return action
   }
   function virtual(k:string){
     if(inDemo)return
@@ -183,11 +201,13 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
     }
     startClock()
     if((modifiers.includes(k)&&!(k==='tab'&&isTab))||localMod(k,held)||(plus&&held.includes('tab')&&['lalt','win','win2'].includes(k))){
-      if(k==='tab')pasted.current=false
+      if(k==='tab')setStage('waiting')
+      else if(plus&&held.includes('tab'))setStage(nextTabStage(stage.current,k,''))
       setHeld(h=>h.includes(k)?h.filter(x=>x!==k&&!(k==='tab'&&localMod(x,h))):[...h,k])
       setMsg('');setBad(false);return
     }
-    const action=chord(held,k,profile,pasted.current)
+    const action=simulate(held,k)
+    if(action.endsWith('Guard')){perform(action,[...held,k]);return}
     const following=task.steps[pos+1]
     const sustain=action===current && following && held.includes('tab') && gesture(following).includes('tab')
     if(!held.includes('s'))setHeld(sustain?held.filter(mod=>gesture(following).includes(mod)):[])
@@ -195,6 +215,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
   }
   function localPress(k:string){
     const active=physicalHeld.current
+    setStage(nextTabStage(stage.current,k,''))
     if(k==='s'&&active.has(k))active.delete(k)
     else active.add(k)
     setHeld([...active]);setMsg('');setBad(false)
@@ -205,7 +226,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
     const {keys}=pending.current
     cancelPending()
     if(tabFirst||isTypingRoll(keys)){
-      physicalHeld.current.delete('tab');tabTime.current=0;pasted.current=false
+      physicalHeld.current.delete('tab');tabTime.current=0;setStage('waiting')
       setHeld([...physicalHeld.current])
       perform('text:\t'+keys.map(k=>k==='spc'?' ':k).join(''),keys)
       setMsg('已保留 Tab 和普通字符。要使用快捷键，请按住 Tab，先点一下目标键。')
@@ -216,7 +237,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
       if(localMod(k,[...physicalHeld.current]))localPress(k)
       else{
         if(isEdit(k))noRepeat.current.add(k)
-        perform(chord([...physicalHeld.current],k,profile,pasted.current),[k])
+        perform(simulate([...physicalHeld.current],k),[k])
       }
     }
   }
@@ -251,6 +272,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
     if(inPlusTab){
       if(pending.current?.keys.includes(k)){e.preventDefault();return}
       const wait=layout.plus.holdMs-(performance.now()-tabTime.current)
+      if(!tabUsed.current&&wait<=0)setStage('ready')
       const deciding=(!tabUsed.current||pending.current)&&wait>0
       if(deciding&&waitsForRelease(k)){
         e.preventDefault()
@@ -275,7 +297,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
       if(marked.current){e.preventDefault();return}
       if(isEdit(k)){
         e.preventDefault();noRepeat.current.add(k);tabUsed.current=true
-        if(!e.repeat)perform(chord([...physicalHeld.current],k,profile,pasted.current),[k])
+        if(!e.repeat)perform(simulate([...physicalHeld.current],k),[k])
         return
       }
     }
@@ -296,15 +318,20 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
       e.preventDefault()
       if(e.repeat)return
       physicalHeld.current.add(k);setHeld([...physicalHeld.current])
-      if(k==='tab'){pasted.current=false;tabUsed.current=plus&&physicalHeld.current.size>1;tabTime.current=performance.now()}
-      else if(tabTime.current)tabUsed.current=true
+      if(k==='tab'){
+        tabUsed.current=plus&&physicalHeld.current.size>1
+        setStage(tabUsed.current?'ready':'waiting');tabTime.current=performance.now()
+      }else if(tabTime.current){
+        tabUsed.current=true
+        if(plus)setStage(nextTabStage(stage.current,k,''))
+      }
       return
     }
     let action=''
     if(!real&&physicalHeld.current.size){
       const mods=[...physicalHeld.current]
       if(tabTime.current)tabUsed.current=true
-      action=chord(mods,k,profile,pasted.current)
+      action=simulate(mods,k,e.repeat)
     }else{
       if(held.length&&(!real||!e.ctrlKey)&&!modifiers.includes(k)){
         e.preventDefault();virtual(k);return
@@ -330,7 +357,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
     if(k==='tab')for(const name of ['s','d','f'])physicalHeld.current.delete(name)
     setHeld([...physicalHeld.current])
     if(k==='tab'){
-      pasted.current=false
+      setStage('waiting')
       if(tabTime.current&&!tabUsed.current&&performance.now()-tabTime.current<layout.holdMs)perform('indent',['tab'])
       tabTime.current=0
     }
@@ -418,7 +445,7 @@ export function Practice({index,round,real,profile,lastLesson,completed,totalTas
       {latch&&<strong className="selectOn" role="status">S · 连续选择已开启</strong>}
       {visible&&<div className="legend"><span><i/>按住</span><span><i/>修饰键</span><span><i/>目标键</span></div>}
     </div>
-    {visible&&<Keyboard profile={profile} target={target} down={snapshot} held={active} press={virtual} layer={layer}/>}
+    {visible&&<Keyboard profile={profile} target={target} down={snapshot} held={active} stage={displayStage} press={virtual} layer={layer}/>}
     <div className="underboard split"><span>{held.includes('s')?'再点 S 或松开 Tab 结束连续选择，已选文字会保留。':held.length?'已按住 '+held.map(label).join(' + ')+'，再点一次可松开。':showHelp}</span>
       {held.length>0?<button className="link" onClick={()=>{clearKeys();focus()}}>全部松开</button>:<span>{inDemo?'演示不计入进度':real&&!isCase?'键盘图显示建议手势':'点击虚拟键可练习'}</span>}</div>
     <footer className="split">

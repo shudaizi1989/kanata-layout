@@ -121,17 +121,38 @@ export function navLayer(held:string[]){
 }
 export const isEdit=(k:string)=>layout.plus.singleEdits.includes(k)
 export const waitsForRelease=(k:string)=>layout.plus.deferred.includes(k)
+export const isPrefix=(k:string)=>layout.plus.prefixes.includes(k)
+const sensitive=(k:string)=>isEdit(k)||k==='spc'||nav[k]?.startsWith('F')
+export type TabStage='waiting'|'preparing'|'ready'|'edited'|'pasted'
+
+export function tabGuard(stage:TabStage,key:string){
+  if(stage==='preparing'&&sensitive(key))return 'prefixGuard'
+  if(key==='spc'&&stage==='pasted')return 'pasteGuard'
+  if(key==='spc'&&stage==='edited')return 'editGuard'
+}
+
+// The browser sees raw inputs in simulation. Live mode receives only Kanata's outputs.
+export function nextTabStage(stage:TabStage,key:string,action:string,repeat=false):TabStage{
+  if(repeat||stage==='pasted'||action==='blocked'||action.endsWith('Guard'))return stage
+  if(isPrefix(key))return stage==='waiting'?'preparing':stage
+  if(key.length===1&&'hjkluiopnm,.'.includes(key))return 'ready'
+  if(isEdit(key))return key==='v'?'pasted':'edited'
+  return stage==='waiting'?'ready':stage
+}
+
 // Resolve only while the initial Tab is undecided. Keep D/F/S chains and
 // overlapping word-selection + copy/cut, just like the layout's entry switch.
 export function isTypingRoll(keys:string[]){
   if(keys.length===2&&[',','.'].includes(keys[0])&&['c','x'].includes(keys[1]))return false
+  if(keys.length>1&&isPrefix(keys.at(-2)!)&&sensitive(keys.at(-1)!))return true
   return keys.length>4||keys.slice(0,-1).some(k=>layout.plus.rollKeys.includes(k))
 }
-export function chord(held:string[],key:string,profile:Profile='basic',pasted=false){
+export function chord(held:string[],key:string,profile:Profile='basic',stage:TabStage='ready'){
   const shift=held.includes('lsft')||held.includes('rsft')||held.includes('ralt')
   const ctrl=held.some(k=>['caps','lctl','rctl','ralt'].includes(k))
   if(profile==='plus'&&held.includes('tab')){
-    if(pasted&&key==='spc')return 'pasteGuard'
+    const guard=tabGuard(stage,key)
+    if(guard)return guard
     if(isEdit(key)&&(shift||ctrl||held.some(k=>['lalt','win','win2','lmet','rmet'].includes(k))))return 'blocked'
     const state=navLayer(held)
     if(['d','f','df','s','sf'].includes(state)&&'hjkluiopnm'.includes(key)&&key.length===1)return state+key

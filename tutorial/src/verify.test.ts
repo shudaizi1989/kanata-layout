@@ -2,7 +2,7 @@ import {expect,test} from 'vitest'
 import layout from './layout.json'
 import {readSettings,summarizeProgress} from './progress'
 import {lessons,gesture,syllabus,commonCount} from './lessons'
-import {isTypingRoll,isEdit,waitsForRelease,enterCommand,apply,chord,match,outputOf,navLayer,route,same,startDoc,systemAction} from './engine'
+import {nextTabStage,type TabStage,isTypingRoll,isEdit,waitsForRelease,enterCommand,apply,chord,match,outputOf,navLayer,route,same,startDoc,systemAction} from './engine'
 
 test('layout and every combination taught by the first four chapters',()=>{
   expect(layout.base).toEqual({caps:'LCtrl',tab:'Tab',ralt:'LCtrl LShift',bspc:'BSpace',spc:'Space'})
@@ -91,12 +91,48 @@ test('initial overlaps, intentional navigation and paste protection match the re
   for(const keys of ['dh','fi','sh','dfh','sfl',',c','.x'])expect(isTypingRoll([...keys])).toBe(false)
   expect(isTypingRoll(['d','v','spc'])).toBe(true)
   expect(isTypingRoll([',','x','spc'])).toBe(true)
-  expect(chord(['tab'],'spc','plus',true)).toBe('pasteGuard')
-  expect(chord(['tab','s'],'spc','plus',true)).toBe('pasteGuard')
+  expect(chord(['tab'],'spc','plus','pasted')).toBe('pasteGuard')
+  expect(chord(['tab','s'],'spc','plus','pasted')).toBe('pasteGuard')
   expect(chord(['tab'],'spc','plus')).toBe('breakLine')
-  expect(chord(['tab'],'spc','basic',true)).toBe('breakLine')
-  expect(chord([],'spc','plus',true)).toBe('text: ')
-  expect(chord(['tab'],'ret','plus',true)).toBe('enter')
+  expect(chord(['tab'],'spc','basic','pasted')).toBe('breakLine')
+  expect(chord([],'spc','plus','pasted')).toBe('text: ')
+  expect(chord(['tab'],'ret','plus','pasted')).toBe('enter')
+})
+test('D/F/S protect only before a real move and retain queued input',()=>{
+  expect(layout.plus.prefixes).toEqual(['d','f','s'])
+  for(const a of ['d','f','s']){
+    const stage=nextTabStage('waiting',a,'')
+    expect(stage).toBe('preparing')
+    for(const key of ['spc',..."1234567890-=zxcv;'"]){
+      expect(isTypingRoll([a,key])).toBe(true)
+      expect(isTypingRoll(['f',a,key])).toBe(true)
+      expect(chord(['tab'],key,'plus',stage)).toBe('prefixGuard')
+      expect(chord(['tab',a],key,'plus','ready')).not.toBe('prefixGuard')
+    }
+    for(const key of 'hjkluiopnm,.'){
+      expect(isTypingRoll([a,key])).toBe(false)
+      expect(nextTabStage(stage,key,'')).toBe('ready')
+    }
+  }
+})
+test('only fresh navigation restores a newline, and paste takes priority',()=>{
+  for(const k of "xc;z'v"){
+    const action=chord(['tab'],k,'plus')
+    const stage=nextTabStage('ready',k,action)
+    expect(chord(['tab'],'spc','plus',stage)).toBe(k==='v'?'pasteGuard':'editGuard')
+    expect(nextTabStage(stage,'h','h',true)).toBe(stage)
+    for(const key of ['spc','5','d','s','f','lsft'])expect(nextTabStage(stage,key,'')).toBe(stage)
+    for(const key of 'hjkluiopnm,.')expect(nextTabStage(stage,key,'')).toBe(k==='v'?'pasted':'ready')
+    expect(nextTabStage('ready',k,'blocked')).toBe('ready')
+    expect(nextTabStage('pasted',k,action)).toBe('pasted')
+  }
+  let stage:TabStage='waiting'
+  const actions=[...',cj','spc','v'].map(k=>{
+    const result=chord(['tab'],k,'plus',stage)
+    stage=nextTabStage(stage,k,result)
+    return result
+  })
+  expect(actions).toEqual(['pickLeft','copy','j','breakLine','paste'])
 })
 test('the clipboard and undo stack belong to one document',()=>{
   const start=startDoc('Go|')
