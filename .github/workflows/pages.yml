@@ -1,0 +1,71 @@
+name: Publish Kanata Lab
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tutorial/**'
+      - 'config/kanata.kbd'
+      - 'experimental/plus.kbd'
+      - 'tests/**'
+      - 'scripts/Get-Simulator.ps1'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: '11.25.0'
+          run_install: false
+      - name: Fetch and verify the pinned Kanata simulator
+        shell: pwsh
+        run: ./scripts/Get-Simulator.ps1
+      - name: Install locked dependencies
+        working-directory: tutorial
+        run: pnpm install --frozen-lockfile
+      - name: Replay layouts, test lessons and build
+        working-directory: tutorial
+        run: pnpm run build
+      - name: Stage only the standalone tutorial
+        run: |
+          mkdir _site
+          cp tutorial/dist/index.html _site/index.html
+          test -s _site/index.html
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the tested tutorial
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,5 +1,7 @@
 # kanata-layout
 
+**[打开 Kanata Lab 交互式教程](https://shudaizi1989.github.io/kanata-layout/)**　四章共 22 课。已运行基础版时选择「实战」，没有安装 Kanata 时选择「模拟」。[查看练习说明](tutorial/README.md)
+
 给 Windows QWERTY 键盘用的 [Kanata](https://github.com/jtroo/kanata) 布局。按住 **Tab**，右手在字母区移动光标。松开 Tab，接着打字。**CapsLock** 代替 Ctrl，右 Alt 同时按住 Ctrl 和 Shift。
 
 例如，要从光标向右扩选到下一个词边界，按住 Tab 和右 Alt，再点 L。按第二次 L 继续扩选。词边界由当前应用决定。

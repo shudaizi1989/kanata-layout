@@ -4,7 +4,9 @@ Windows QWERTY 基础版的中文键盘练习。4 章共 22 课，每课一轮�
 
 ## 直接使用
 
-在文件资源管理器里双击构建产物 **[dist/index.html](dist/index.html)**。这个文件独立运行，不依赖网络、开发服务器、Node.js 或 Python。根目录的 `index.html` 是开发入口，不能直接作为离线版使用。
+**[在线打开 Kanata Lab](https://shudaizi1989.github.io/kanata-layout/)**。网页版与离线版分别保存练习进度。首次体验且没有启用 Kanata 时，选择右上角的「模拟」。
+
+离线使用时，在文件资源管理器里双击构建产物 `tutorial/dist/index.html`。这个文件独立运行，不依赖网络、开发服务器、Node.js 或 Python。`tutorial/index.html` 是开发入口，不能直接作为离线版使用。
 
 - 在电脑上运行日常 Kanata 基础版时使用「实战」，点击文字开始。第一课切到英文小写，按住 Tab 点两次 H，松开 Tab 再输入 h。
 - 未启用 Kanata 时选择「模拟」。可以点屏幕键盘，也可以在练习框内使用 Tab 组合。点按虚拟修饰键会将它暂时锁定，连续导航可以保留 Tab。按 Esc 退出输入。
@@ -15,6 +17,8 @@ Windows QWERTY 基础版的中文键盘练习。4 章共 22 课，每课一轮�
 - 记录保存于本浏览器 localStorage，包含模式、主题、当前位置、完成次数、练习用时与错误计数。练习文字不会写入记录。请保持打开路径和浏览器一致。隐私窗口、移动文件或清除浏览器数据可能导致记录丢失。
 
 ## 维护和重新构建
+
+[Publish Kanata Lab](../.github/workflows/pages.yml) 在 `main` 分支的教程、布局、测试、模拟器下载脚本或工作流变更后自动运行。也可在 Actions 中选择该工作流，从 `main` 手动发布。检查通过后，GitHub Pages 只接收打包后的单个 HTML 文件。在线发布不会更新电脑上的离线文件。
 
 以下命令仅供有开发工具的环境使用。需 Node.js 22.12+、pnpm 11 和[仓库的本地模拟器缓存](../tests/README.md)。在 tutorial 目录执行。
 
