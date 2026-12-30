@@ -36,6 +36,8 @@ Windows QWERTY 中文键盘练习。每课提供演示、跟随练习和独立�
 
 2026-12-30，在 Windows 上运行 Kanata 增强版，用实体键盘试用本地离线教程。完成练习后按 `Enter` 继续、按 `Ctrl + Enter` 重练均正常，学习进度也随新题完成而更新。
 
+同日，在 Windows 上保持 Kanata 增强版运行，用实体键盘试用 [GitHub Pages 在线教程](https://shudaizi1989.github.io/kanata-layout/)（提交 `b05ecc5`）。在「增强版」实战模式下，`Enter` 继续练习、`Ctrl + Enter` 重练本题和按题更新学习进度均正常。
+
 基础版和增强版共用这套快捷键与计数逻辑。自动化测试分别检查两版的题目总数、重复练习计数和整课完成条件。
 
 ## 维护和重新构建
